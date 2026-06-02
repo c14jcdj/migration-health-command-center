@@ -23,7 +23,7 @@ export function AccountDrilldown({ assessment }: { assessment: AccountAssessment
             <Tooltip />
             <Legend />
             <ReferenceLine x={assessment.advertiser.goLiveDay} stroke="#dc2626" label="cutover" />
-            <Line type="monotone" dataKey="sales" stroke="#2563eb" dot={false} name="Daily sales" />
+            <Line type="monotone" dataKey="sales" stroke="#8529cd" dot={false} name="Daily sales" />
           </LineChart>
         </ResponsiveContainer>
       </div>

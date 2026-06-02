@@ -20,7 +20,7 @@ export function RetailerPage() {
   if (!a) {
     return (
       <div className="p-6">
-        <Link to="/" className="text-sm text-blue-600 hover:underline">
+        <Link to="/" className="text-sm text-brand hover:underline">
           ← Back to portfolio
         </Link>
         <p className="mt-4 text-slate-600">Retailer not found.</p>
@@ -46,7 +46,7 @@ export function RetailerPage() {
 
   return (
     <div className="p-4 sm:p-6">
-      <Link to="/" className="text-sm text-blue-600 hover:underline">
+      <Link to="/" className="text-sm text-brand hover:underline">
         ← Back to portfolio
       </Link>
 
@@ -63,7 +63,7 @@ export function RetailerPage() {
         <div className="rounded-lg border border-slate-200 bg-white p-4">
           <div className="text-xs uppercase tracking-wide text-slate-500">Account manager</div>
           <div className="mt-1 text-lg font-semibold">{a.advertiser.amOwner}</div>
-          <a href={mailto} className="text-sm text-blue-600 hover:underline">
+          <a href={mailto} className="text-sm text-brand hover:underline">
             {a.advertiser.amEmail}
           </a>
         </div>

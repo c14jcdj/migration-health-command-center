@@ -14,8 +14,14 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-900 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-brand-darker p-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
+        <div className="mb-4 flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded bg-brand text-sm font-bold text-white">
+            R
+          </span>
+          <span className="text-sm font-semibold text-slate-700">Rakuten Advertising</span>
+        </div>
         <h1 className="text-lg font-bold text-slate-900">Migration Health Command Center</h1>
         <p className="mb-5 text-xs text-slate-500">Internal tool · sign in to continue</p>
 
@@ -57,7 +63,7 @@ export function LoginPage() {
 
         <button
           type="submit"
-          className="w-full rounded bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="w-full rounded bg-brand px-3 py-2 text-sm font-medium text-white hover:bg-brand-dark"
         >
           Sign in
         </button>

@@ -1,1 +1,8 @@
 @import "tailwindcss";
+
+/* Rakuten Advertising brand palette — "Purple Heart" (#8529CD) and shades. */
+@theme {
+  --color-brand: #8529cd;
+  --color-brand-dark: #6a1ea8;
+  --color-brand-darker: #2a0f47;
+}
