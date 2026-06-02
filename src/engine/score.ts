@@ -1,5 +1,5 @@
 import type {
-  Advertiser, AccountFacts, PerformancePoint, Signal, Diagnosis, HealthStatus, HealthScore, AccountAssessment,
+  Advertiser, AccountFacts, PerformancePoint, Signal, SignalKind, Diagnosis, HealthStatus, HealthScore, AccountAssessment,
 } from '../domain/types'
 import { computeSignals } from './signals'
 import { recommendFor } from './recommend'
@@ -9,7 +9,7 @@ const WEIGHTS: Record<Signal['kind'], number> = {
   conversionRate: 25,
   trackingIntegrity: 15,
   partnerParticipation: 10,
-  financialParity: 5,
+  financialParity: 30,
   catalogStatus: 5,
   traffic: 10,
 }
@@ -31,10 +31,17 @@ export function statusFromScore(score: number): HealthStatus {
   return 'critical'
 }
 
+// Generic symptoms vs specific causes. When a specific cause is clearly present,
+// it should be the headline root cause (so the playbook shows the specific action),
+// not the downstream revenue/conversion symptom it produced.
+const SYMPTOM_KINDS: SignalKind[] = ['revenue', 'conversionRate', 'traffic']
+
 function rootCause(signals: Signal[]): Signal | null {
   const real = signals.filter((s) => !s.isArtifact && s.severity > 0.1)
   if (real.length === 0) return null
-  return real.reduce((a, b) => (b.severity > a.severity ? b : a))
+  const causes = real.filter((s) => !SYMPTOM_KINDS.includes(s.kind))
+  const pool = causes.some((s) => s.severity > 0.4) ? causes : real
+  return pool.reduce((a, b) => (b.severity > a.severity ? b : a))
 }
 
 export function assess(
