@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
-import { DEMO_EMAIL, DEMO_PASSWORD } from '../auth/auth'
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -62,10 +61,6 @@ export function LoginPage() {
         >
           Sign in
         </button>
-
-        <p className="mt-5 rounded bg-slate-50 p-2 text-center text-xs text-slate-500">
-          Demo access — {DEMO_EMAIL} / {DEMO_PASSWORD}
-        </p>
       </form>
     </div>
   )
