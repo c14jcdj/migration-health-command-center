@@ -59,17 +59,17 @@ export function MethodologyModal({ open, onClose }: { open: boolean; onClose: ()
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:p-8"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="How it works"
-        className="w-full max-w-2xl rounded-xl bg-white shadow-xl"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 p-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 p-4">
           <h2 className="text-lg font-bold">How it works</h2>
           <button
             onClick={onClose}
@@ -80,7 +80,7 @@ export function MethodologyModal({ open, onClose }: { open: boolean; onClose: ()
           </button>
         </div>
 
-        <div className="space-y-6 p-5 text-sm text-slate-700">
+        <div className="grow space-y-6 overflow-y-auto p-5 text-sm text-slate-700">
           <section>
             <p>
               Every migrating account is scored by comparing its performance <strong>before vs. after</strong> it
