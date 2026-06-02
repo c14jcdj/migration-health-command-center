@@ -1,0 +1,39 @@
+import { describe, it, expect } from 'vitest'
+import { generateAccount, generatePortfolio } from './generator'
+
+describe('generateAccount', () => {
+  it('produces 28 pre-cutover rakuten rows and 28 post-cutover impact rows', () => {
+    const acct = generateAccount(0, 'healthy', 7)
+    expect(acct.rakutenRaw).toHaveLength(28)
+    expect(acct.impactRaw).toHaveLength(28)
+    expect(acct.rakutenRaw.every((r) => r.date < 28)).toBe(true)
+    expect(acct.impactRaw.every((r) => r.Day >= 28)).toBe(true)
+  })
+
+  it('is deterministic for a given index+seed', () => {
+    const a = generateAccount(3, 'healthy', 1)
+    const b = generateAccount(3, 'healthy', 1)
+    expect(a.rakutenRaw).toEqual(b.rakutenRaw)
+    expect(a.impactRaw).toEqual(b.impactRaw)
+  })
+
+  it('drops post-cutover orders to near zero for tracking-gap', () => {
+    const acct = generateAccount(1, 'tracking-gap', 5)
+    const postOrders = acct.impactRaw.reduce((s, r) => s + r.Actions, 0)
+    const preOrders = acct.rakutenRaw.reduce((s, r) => s + r.num_orders, 0)
+    expect(postOrders).toBeLessThan(preOrders * 0.25)
+    const postClicks = acct.impactRaw.reduce((s, r) => s + r.Clicks, 0)
+    expect(postClicks).toBeGreaterThan(0)
+  })
+
+  it('keeps post-cutover orders healthy for the healthy scenario', () => {
+    const acct = generateAccount(2, 'healthy', 5)
+    const postOrders = acct.impactRaw.reduce((s, r) => s + r.Actions, 0)
+    const preOrders = acct.rakutenRaw.reduce((s, r) => s + r.num_orders, 0)
+    expect(postOrders).toBeGreaterThan(preOrders * 0.7)
+  })
+
+  it('generatePortfolio returns the requested count', () => {
+    expect(generatePortfolio(12, 99)).toHaveLength(12)
+  })
+})
