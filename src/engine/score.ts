@@ -4,7 +4,7 @@ import type {
 import { computeSignals } from './signals'
 import { recommendFor } from './recommend'
 
-const WEIGHTS: Record<Signal['kind'], number> = {
+export const WEIGHTS: Record<Signal['kind'], number> = {
   revenue: 65,
   conversionRate: 25,
   trackingIntegrity: 15,
