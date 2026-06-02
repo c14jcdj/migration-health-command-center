@@ -1,4 +1,4 @@
-import { Advertiser, AccountFacts, PerformancePoint, Signal } from '../domain/types'
+import type { Advertiser, AccountFacts, PerformancePoint, Signal } from '../domain/types'
 import { splitAtCutover, expectedSalesFor, sustainedDropDays } from './baseline'
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))

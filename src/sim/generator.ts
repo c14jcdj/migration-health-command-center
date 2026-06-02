@@ -1,6 +1,8 @@
-import { Advertiser, AccountFacts, Partner, DEFAULT_GO_LIVE_DAY } from '../domain/types'
+import type { Advertiser, AccountFacts, Partner } from '../domain/types'
+import { DEFAULT_GO_LIVE_DAY } from '../domain/types'
 import { makeRng } from './rng'
-import { ScenarioId, SCENARIOS } from './scenarios'
+import type { ScenarioId } from './scenarios'
+import { SCENARIOS } from './scenarios'
 
 export interface RakutenRawPoint {
   mid: string

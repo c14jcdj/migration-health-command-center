@@ -1,4 +1,4 @@
-import { Recommendation } from '../domain/types'
+import type { Recommendation } from '../domain/types'
 
 export function PlaybookPanel({
   recommendation, rootCauseDetail,

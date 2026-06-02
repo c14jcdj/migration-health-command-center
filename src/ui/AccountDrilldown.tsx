@@ -1,5 +1,5 @@
 import { LineChart, Line, XAxis, YAxis, Tooltip, ReferenceLine, ResponsiveContainer, Legend } from 'recharts'
-import { AccountAssessment } from '../domain/types'
+import type { AccountAssessment } from '../domain/types'
 import { PlaybookPanel } from './PlaybookPanel'
 
 export function AccountDrilldown({ assessment }: { assessment: AccountAssessment }) {

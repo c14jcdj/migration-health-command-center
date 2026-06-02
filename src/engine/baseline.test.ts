@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { splitAtCutover, expectedSalesFor, sustainedDropDays } from './baseline'
-import { PerformancePoint } from '../domain/types'
+import type { PerformancePoint } from '../domain/types'
 
 function pt(day: number, platform: 'rakuten' | 'impact', sales: number): PerformancePoint {
   return { advertiserId: 'a', day, platform, clicks: 100, orders: 4, sales, commission: 10 }

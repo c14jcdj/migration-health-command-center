@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { DashboardProvider, useDashboard } from './store'
 import { TIMELINE_DAYS } from '../domain/types'
 
-const wrapper = ({ children }: { children: React.ReactNode }) => (
+const wrapper = ({ children }: { children: ReactNode }) => (
   <DashboardProvider seed={7} count={20}>{children}</DashboardProvider>
 )
 

@@ -1,5 +1,5 @@
-import { PerformancePoint } from '../domain/types'
-import { RakutenRawPoint } from '../sim/generator'
+import type { PerformancePoint } from '../domain/types'
+import type { RakutenRawPoint } from '../sim/generator'
 
 export function normalizeRakuten(r: RakutenRawPoint): PerformancePoint {
   return {

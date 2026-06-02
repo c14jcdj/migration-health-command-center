@@ -1,5 +1,5 @@
-import { PerformancePoint } from '../domain/types'
-import { ImpactRawPoint } from '../sim/generator'
+import type { PerformancePoint } from '../domain/types'
+import type { ImpactRawPoint } from '../sim/generator'
 
 export function normalizeImpact(r: ImpactRawPoint): PerformancePoint {
   return {

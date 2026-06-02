@@ -1,4 +1,4 @@
-import { PerformancePoint } from '../domain/types'
+import type { PerformancePoint } from '../domain/types'
 
 export function splitAtCutover(
   timeline: PerformancePoint[],

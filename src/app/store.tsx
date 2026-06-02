@@ -1,6 +1,9 @@
-import { createContext, useContext, useMemo, useState, ReactNode } from 'react'
-import { AccountAssessment, TIMELINE_DAYS, DEFAULT_GO_LIVE_DAY } from '../domain/types'
-import { generatePortfolio, SimulatedAccount } from '../sim/generator'
+import { createContext, useContext, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import type { AccountAssessment } from '../domain/types'
+import { TIMELINE_DAYS, DEFAULT_GO_LIVE_DAY } from '../domain/types'
+import { generatePortfolio } from '../sim/generator'
+import type { SimulatedAccount } from '../sim/generator'
 import { assessPortfolio } from './pipeline'
 
 interface DashboardState {

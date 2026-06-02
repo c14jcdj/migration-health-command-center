@@ -1,4 +1,4 @@
-import { Signal, SignalKind, Recommendation } from '../domain/types'
+import type { Signal, SignalKind, Recommendation } from '../domain/types'
 
 const PLAYBOOK: Record<SignalKind, Recommendation> = {
   trackingIntegrity: {

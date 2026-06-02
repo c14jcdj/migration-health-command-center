@@ -1,5 +1,5 @@
-import { AccountAssessment } from '../domain/types'
-import { SimulatedAccount } from '../sim/generator'
+import type { AccountAssessment } from '../domain/types'
+import type { SimulatedAccount } from '../sim/generator'
 import { reconcile } from '../adapters/reconcile'
 import { assess } from '../engine/score'
 

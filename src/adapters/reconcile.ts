@@ -1,5 +1,5 @@
-import { PerformancePoint } from '../domain/types'
-import { SimulatedAccount } from '../sim/generator'
+import type { PerformancePoint } from '../domain/types'
+import type { SimulatedAccount } from '../sim/generator'
 import { normalizeRakuten } from './rakuten'
 import { normalizeImpact } from './impact'
 

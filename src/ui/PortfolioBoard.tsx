@@ -1,5 +1,5 @@
 import { useDashboard } from '../app/store'
-import { HealthStatus } from '../domain/types'
+import type { HealthStatus } from '../domain/types'
 
 const STATUS_COLOR: Record<HealthStatus, string> = {
   healthy: 'bg-emerald-500',

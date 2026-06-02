@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { scoreFromSignals, statusFromScore } from './score'
-import { Signal } from '../domain/types'
+import type { Signal } from '../domain/types'
 
 function sig(kind: Signal['kind'], severity: number, isArtifact = false): Signal {
   return { kind, severity, detail: '', isArtifact }

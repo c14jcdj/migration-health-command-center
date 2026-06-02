@@ -1,4 +1,4 @@
-import {
+import type {
   Advertiser, AccountFacts, PerformancePoint, Signal, Diagnosis, HealthStatus, HealthScore, AccountAssessment,
 } from '../domain/types'
 import { computeSignals } from './signals'

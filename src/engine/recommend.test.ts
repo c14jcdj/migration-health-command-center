@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { recommendFor } from './recommend'
-import { Signal } from '../domain/types'
+import type { Signal } from '../domain/types'
 
 describe('recommendFor', () => {
   it('gives a tracking-specific action and talking point', () => {
