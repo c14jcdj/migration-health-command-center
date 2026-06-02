@@ -1,0 +1,39 @@
+import { useDashboard } from '../app/store'
+import { HealthStatus } from '../domain/types'
+
+const STATUS_COLOR: Record<HealthStatus, string> = {
+  healthy: 'bg-emerald-500',
+  watch: 'bg-amber-400',
+  'at-risk': 'bg-orange-500',
+  critical: 'bg-red-600',
+}
+
+const fmt = (n: number) => `$${Math.round(n).toLocaleString()}`
+
+export function PortfolioBoard() {
+  const { assessments, select } = useDashboard()
+  const totalAtRisk = assessments.reduce((s, a) => s + a.health.dollarsAtRisk, 0)
+
+  return (
+    <section className="p-4">
+      <div className="mb-4">
+        <div className="text-sm uppercase tracking-wide text-slate-500">Total revenue at risk</div>
+        <div className="text-3xl font-bold text-red-600">{fmt(totalAtRisk)}</div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        {assessments.map((a) => (
+          <button
+            key={a.advertiser.id}
+            data-testid="account-tile"
+            onClick={() => select(a.advertiser.id)}
+            className="rounded-lg border border-slate-200 p-3 text-left hover:border-slate-400"
+          >
+            <div className={`mb-2 h-2 w-full rounded ${STATUS_COLOR[a.health.status]}`} />
+            <div className="truncate text-sm font-medium">{a.advertiser.name}</div>
+            <div className="text-xs text-slate-500">{a.health.status} · {a.health.score}</div>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
