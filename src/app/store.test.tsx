@@ -9,23 +9,23 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 )
 
 describe('dashboard store', () => {
-  it('starts at the cutover day with assessments loaded', () => {
+  it('loads the fully-migrated portfolio assessments', () => {
     const { result } = renderHook(() => useDashboard(), { wrapper })
-    expect(result.current.currentDay).toBe(28)
+    expect(result.current.currentDay).toBe(TIMELINE_DAYS - 1)
     expect(result.current.assessments.length).toBe(20)
   })
 
-  it('advancing the clock reveals more post-cutover data', () => {
+  it('surfaces at-risk/critical accounts immediately (no time travel needed)', () => {
     const { result } = renderHook(() => useDashboard(), { wrapper })
-    act(() => result.current.advanceDay())
-    expect(result.current.currentDay).toBe(29)
+    const risky = result.current.assessments.filter(
+      (a) => a.health.status === 'at-risk' || a.health.status === 'critical',
+    )
+    expect(risky.length).toBeGreaterThan(0)
   })
 
-  it('does not advance past the timeline end', () => {
+  it('selects an account for drill-down', () => {
     const { result } = renderHook(() => useDashboard(), { wrapper })
-    act(() => {
-      for (let i = 0; i < TIMELINE_DAYS + 5; i++) result.current.advanceDay()
-    })
-    expect(result.current.currentDay).toBe(TIMELINE_DAYS - 1)
+    act(() => result.current.select('adv-1'))
+    expect(result.current.selectedId).toBe('adv-1')
   })
 })

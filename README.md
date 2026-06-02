@@ -45,19 +45,19 @@ npm install
 npm run dev      # open the printed URL
 ```
 
-Then click **Advance day ▶** to push past the cutover and watch accounts move to at-risk/critical. Click any colored tile to drill into its pre/post chart, signals, and the AM playbook.
+The board opens fully migrated, so the at-risk accounts and total revenue at risk are visible immediately. Click any colored tile to drill into its pre/post chart, signals, and the AM playbook, or **How it works** in the header to see the methodology.
 
 ```bash
-npm run test     # 43 tests across the engine, adapters, and UI
+npm run test     # 46 tests across the engine, adapters, and UI
 npm run build    # production build
 ```
 
 ## Demo narrative
 
-1. Open on a calm portfolio board at the cutover day.
-2. **Advance the clock.** Accounts begin shifting toward at-risk as post-migration data arrives.
-3. Open a **critical** account (e.g., a top publisher that didn't migrate, or a tracking tag that stopped firing) — see the pre/post revenue cliff, the diagnosed root cause, and the dollars at risk.
-4. Open the **attribution-window** account: its raw numbers dipped, but the tool keeps it **healthy** and labels the dip a measurement artifact — proving it's intelligent, not a naive threshold.
+1. Open on the portfolio board — the headline **total revenue at risk** and the ranked at-risk queue are already populated.
+2. Open a **critical** account (e.g., a top publisher that didn't migrate, or a tracking tag that stopped firing) — see the pre/post revenue cliff, the diagnosed root cause, and the dollars at risk.
+3. Open the **attribution-window** account: its raw numbers dipped, but the tool keeps it **healthy** and labels the dip a measurement artifact — proving it's intelligent, not a naive threshold.
+4. Open **How it works** to show the methodology — the seven signals, the score formula, and how the projections are calculated.
 5. Close on the total revenue at risk, and the accounts saved by catching it early.
 
 ## Tech

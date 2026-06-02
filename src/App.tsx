@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { DashboardProvider, useDashboard } from './app/store'
-import { DemoControls } from './ui/DemoControls'
 import { PortfolioBoard } from './ui/PortfolioBoard'
 import { AtRiskQueue } from './ui/AtRiskQueue'
 import { AccountDrilldown } from './ui/AccountDrilldown'
@@ -24,7 +23,6 @@ function Dashboard() {
           How it works
         </button>
       </header>
-      <DemoControls />
       <MethodologyModal open={methodologyOpen} onClose={() => setMethodologyOpen(false)} />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
