@@ -1,73 +1,69 @@
-# React + TypeScript + Vite
+# Migration Health Command Center
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An early-warning system that protects revenue during the **Rakuten Advertising × impact.com platform migration**.
 
-Currently, two official plugins are available:
+> **Demo project · synthetic data.** Everything here runs on deterministic, generated data — no real customer or platform data is used or required.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Why this exists
 
-## React Compiler
+In April 2026 Rakuten Advertising selected impact.com as its exclusive technology platform, and Rakuten's affiliate advertiser accounts are migrating onto impact.com's rails. Rakuten keeps what the alliance leaves it to own: **client-facing account management and managed services**.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The biggest threat to that book of business during the migration is **silent churn**. At each cutover, tracking can break, a top publisher can fail to migrate, a product feed can fail to import, or commission rules can land wrong — and the first anyone usually hears of it is an angry client call, by which point the revenue (and often the account) is already leaving.
 
-## Expanding the ESLint configuration
+This tool watches every migrating account, compares performance **before vs. after cutover** on an apples-to-apples basis, and surfaces accounts that are silently degrading **before the client notices** — as a ranked, dollar-valued at-risk queue with a root-cause diagnosis and a recommended action for the account manager.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+It does **not** compete with impact.com's platform. It makes Rakuten's account teams the reason clients stay through the transition.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## What it does
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Detects post-cutover degradation** using a same-weekday baseline and sustained-drop detection (not naive day-over-day thresholds).
+- **Diagnoses the root cause** across seven signals: revenue, conversion rate, traffic, partner participation, tracking integrity, financial parity, and catalog status.
+- **Distinguishes real losses from measurement artifacts.** When an apparent dip is explained by an attribution-window change, the tool flags it as *not a real loss* and declines to raise a false alarm — the headline differentiator.
+- **Ranks by dollars at risk** (`contract value × health gap`) so account managers work the biggest exposure first.
+- **Hands the AM a playbook** — a concrete action plus a client-ready talking point for each at-risk account.
+- **Time machine** — advance the migration clock day by day and watch accounts shift from healthy to at-risk in real time.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Architecture
+
+Deliberately layered so the synthetic data source could be swapped for real API clients without touching the detection logic or UI:
+
+```
+domain/    Canonical types shared by every layer
+sim/       Seeded synthetic data generator (the only thing behind the adapter seam)
+adapters/  Normalize each platform's raw shape -> canonical; reconcile pre/post timelines
+engine/    Baseline, signal diagnosis, health scoring, AM recommendations (pure, fully tested)
+app/       Pipeline orchestration + React state / time machine
+ui/        Portfolio board, at-risk queue, account drill-down, playbook panel, demo controls
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+In production, `adapters/rakuten` and `adapters/impact` would wrap the **Rakuten Advanced Reports API** and the **impact.com Brand API** respectively; nothing in `engine/` or `ui/` would change.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Getting started
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # open the printed URL
 ```
+
+Then click **Advance day ▶** to push past the cutover and watch accounts move to at-risk/critical. Click any colored tile to drill into its pre/post chart, signals, and the AM playbook.
+
+```bash
+npm run test     # 43 tests across the engine, adapters, and UI
+npm run build    # production build
+```
+
+## Demo narrative
+
+1. Open on a calm portfolio board at the cutover day.
+2. **Advance the clock.** Accounts begin shifting toward at-risk as post-migration data arrives.
+3. Open a **critical** account (e.g., a top publisher that didn't migrate, or a tracking tag that stopped firing) — see the pre/post revenue cliff, the diagnosed root cause, and the dollars at risk.
+4. Open the **attribution-window** account: its raw numbers dipped, but the tool keeps it **healthy** and labels the dip a measurement artifact — proving it's intelligent, not a naive threshold.
+5. Close on the total revenue at risk, and the accounts saved by catching it early.
+
+## Tech
+
+React + TypeScript + Vite · Tailwind CSS · Recharts · Vitest. Fully client-side; deterministic seeded data so every demo run is identical.
+
+---
+
+Design spec and implementation plan live under [`docs/superpowers/`](docs/superpowers/).
