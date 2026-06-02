@@ -90,10 +90,14 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
   const baseAov = 60 + rng() * 90
   const contractValue = 40000 + Math.floor(rng() * 460000)
 
+  const amOwner = ['A. Rivera', 'B. Chen', 'C. Okafor', 'D. Patel'][index % 4]
+  const amEmail = amOwner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@rakuten.com'
+
   const advertiser: Advertiser = {
     id,
     name: `${NAMES[index % NAMES.length]} ${Math.floor(index / NAMES.length) + 1}`,
-    amOwner: ['A. Rivera', 'B. Chen', 'C. Okafor', 'D. Patel'][index % 4],
+    amOwner,
+    amEmail,
     contractValue,
     migrationStatus: 'live',
     goLiveDay: PRE_DAYS,

@@ -1,0 +1,88 @@
+import { Link, useParams } from 'react-router-dom'
+import { useDashboard } from '../app/store'
+import type { HealthStatus } from '../domain/types'
+import { AccountDrilldown } from './AccountDrilldown'
+
+const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
+
+const STATUS_BADGE: Record<HealthStatus, string> = {
+  healthy: 'bg-emerald-100 text-emerald-800',
+  watch: 'bg-amber-100 text-amber-800',
+  'at-risk': 'bg-orange-100 text-orange-800',
+  critical: 'bg-red-100 text-red-800',
+}
+
+export function RetailerPage() {
+  const { id } = useParams()
+  const { assessments, currentDay } = useDashboard()
+  const a = assessments.find((x) => x.advertiser.id === id)
+
+  if (!a) {
+    return (
+      <div className="p-6">
+        <Link to="/" className="text-sm text-blue-600 hover:underline">
+          ← Back to portfolio
+        </Link>
+        <p className="mt-4 text-slate-600">Retailer not found.</p>
+      </div>
+    )
+  }
+
+  const migratedPartners = a.facts.partners.filter((p) => p.migrated).length
+  const dayIntoMigration = Math.max(0, currentDay - a.advertiser.goLiveDay)
+
+  const metrics: { label: string; value: string; danger?: boolean }[] = [
+    { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
+    { label: 'Health score', value: `${a.health.score} / 100` },
+    { label: 'Revenue at risk', value: fmtMoney(a.health.dollarsAtRisk), danger: true },
+    { label: 'Migration', value: `${a.advertiser.migrationStatus} · day +${dayIntoMigration}` },
+    { label: 'Partners migrated', value: `${migratedPartners} / ${a.facts.partners.length}` },
+    { label: 'Catalog items live', value: a.facts.catalogItemCountPost.toLocaleString() },
+  ]
+
+  const mailto = `mailto:${a.advertiser.amEmail}?subject=${encodeURIComponent(
+    `Migration check-in: ${a.advertiser.name}`,
+  )}`
+
+  return (
+    <div className="p-4 sm:p-6">
+      <Link to="/" className="text-sm text-blue-600 hover:underline">
+        ← Back to portfolio
+      </Link>
+
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold">{a.advertiser.name}</h1>
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs font-medium uppercase ${STATUS_BADGE[a.health.status]}`}
+        >
+          {a.health.status}
+        </span>
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <div className="rounded-lg border border-slate-200 bg-white p-4">
+          <div className="text-xs uppercase tracking-wide text-slate-500">Account manager</div>
+          <div className="mt-1 text-lg font-semibold">{a.advertiser.amOwner}</div>
+          <a href={mailto} className="text-sm text-blue-600 hover:underline">
+            {a.advertiser.amEmail}
+          </a>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:col-span-2">
+          {metrics.map((m) => (
+            <div key={m.label} className="rounded-lg border border-slate-200 bg-white p-3">
+              <div className="text-xs text-slate-500">{m.label}</div>
+              <div className={`text-lg font-semibold ${m.danger ? 'text-red-600' : 'text-slate-900'}`}>
+                {m.value}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-4 rounded-lg border border-slate-200 bg-white">
+        <AccountDrilldown assessment={a} />
+      </div>
+    </div>
+  )
+}

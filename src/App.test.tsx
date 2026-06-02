@@ -3,7 +3,10 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import App from './App'
 import { DEMO_EMAIL, DEMO_PASSWORD } from './auth/auth'
 
-beforeEach(() => sessionStorage.clear())
+beforeEach(() => {
+  sessionStorage.clear()
+  window.history.pushState({}, '', '/')
+})
 
 function signIn(email: string, password: string) {
   fireEvent.change(screen.getByLabelText(/email/i), { target: { value: email } })
@@ -36,5 +39,13 @@ describe('App auth gate', () => {
     signIn(DEMO_EMAIL, DEMO_PASSWORD)
     fireEvent.click(screen.getByRole('button', { name: /sign out/i }))
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
+  })
+
+  it('navigates to a retailer page when a portfolio card is clicked', () => {
+    render(<App />)
+    signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    fireEvent.click(screen.getAllByTestId('account-tile')[0])
+    expect(screen.getByText(/Account manager/i)).toBeInTheDocument()
+    expect(screen.getByText(/← Back to portfolio/)).toBeInTheDocument()
   })
 })

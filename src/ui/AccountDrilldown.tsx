@@ -11,13 +11,9 @@ export function AccountDrilldown({ assessment }: { assessment: AccountAssessment
 
   return (
     <div className="space-y-4 p-4">
-      <div>
-        <h2 className="text-xl font-bold">{assessment.advertiser.name}</h2>
-        <div className="text-sm text-slate-500">
-          AM: {assessment.advertiser.amOwner} · Health {assessment.health.score} · At risk{' '}
-          <span className="font-semibold text-red-600">${assessment.health.dollarsAtRisk.toLocaleString()}</span>
-        </div>
-      </div>
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+        Daily sales — before vs. after cutover
+      </h2>
 
       <div className="h-64 w-full">
         <ResponsiveContainer width="100%" height="100%">

@@ -36,4 +36,9 @@ describe('generateAccount', () => {
   it('generatePortfolio returns the requested count', () => {
     expect(generatePortfolio(12, 99)).toHaveLength(12)
   })
+
+  it('gives each advertiser an account-manager email derived from the AM name', () => {
+    const acct = generateAccount(0, 'healthy', 7)
+    expect(acct.advertiser.amEmail).toMatch(/^[a-z]\.[a-z]+@rakuten\.com$/)
+  })
 })

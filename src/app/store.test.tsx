@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { DashboardProvider, useDashboard } from './store'
 import { TIMELINE_DAYS } from '../domain/types'
@@ -23,9 +23,4 @@ describe('dashboard store', () => {
     expect(risky.length).toBeGreaterThan(0)
   })
 
-  it('selects an account for drill-down', () => {
-    const { result } = renderHook(() => useDashboard(), { wrapper })
-    act(() => result.current.select('adv-1'))
-    expect(result.current.selectedId).toBe('adv-1')
-  })
 })

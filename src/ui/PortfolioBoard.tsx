@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import type { HealthStatus } from '../domain/types'
 
@@ -14,7 +15,7 @@ const fmt = (n: number) => `$${Math.round(n).toLocaleString()}`
 type SortMode = 'default' | 'worst' | 'best'
 
 export function PortfolioBoard() {
-  const { assessments, select } = useDashboard()
+  const { assessments } = useDashboard()
   const [sort, setSort] = useState<SortMode>('default')
 
   const totalAtRisk = assessments.reduce((s, a) => s + a.health.dollarsAtRisk, 0)
@@ -51,17 +52,17 @@ export function PortfolioBoard() {
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {ordered.map((a) => (
-          <button
+          <Link
             key={a.advertiser.id}
+            to={`/retailers/${a.advertiser.id}`}
             data-testid="account-tile"
             data-score={a.health.score}
-            onClick={() => select(a.advertiser.id)}
-            className="rounded-lg border border-slate-200 p-3 text-left hover:border-slate-400"
+            className="block rounded-lg border border-slate-200 p-3 text-left hover:border-slate-400"
           >
             <div className={`mb-2 h-2 w-full rounded ${STATUS_COLOR[a.health.status]}`} />
             <div className="truncate text-sm font-medium">{a.advertiser.name}</div>
             <div className="text-xs text-slate-500">{a.health.status} · {a.health.score}</div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>

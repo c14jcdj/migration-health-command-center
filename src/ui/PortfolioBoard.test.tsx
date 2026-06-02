@@ -1,13 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { PortfolioBoard } from './PortfolioBoard'
 import { DashboardProvider } from '../app/store'
 
 function renderBoard(count = 20) {
   render(
-    <DashboardProvider seed={7} count={count}>
-      <PortfolioBoard />
-    </DashboardProvider>,
+    <MemoryRouter>
+      <DashboardProvider seed={7} count={count}>
+        <PortfolioBoard />
+      </DashboardProvider>
+    </MemoryRouter>,
   )
 }
 

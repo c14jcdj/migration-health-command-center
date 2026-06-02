@@ -5,6 +5,7 @@ export interface Advertiser {
   id: string
   name: string
   amOwner: string
+  amEmail: string
   contractValue: number // annual $, used for $-at-risk
   migrationStatus: MigrationStatus
   goLiveDay: number // timeline day index when cutover happens

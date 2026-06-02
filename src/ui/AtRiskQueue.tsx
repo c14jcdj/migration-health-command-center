@@ -1,10 +1,11 @@
+import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import { sortByRisk } from '../app/pipeline'
 
 const fmt = (n: number) => `$${Math.round(n).toLocaleString()}`
 
 export function AtRiskQueue() {
-  const { assessments, select } = useDashboard()
+  const { assessments } = useDashboard()
   const risky = sortByRisk(assessments).filter((a) => a.health.status !== 'healthy')
 
   return (
@@ -14,14 +15,17 @@ export function AtRiskQueue() {
       <ul className="divide-y divide-slate-100">
         {risky.map((a) => (
           <li key={a.advertiser.id}>
-            <button onClick={() => select(a.advertiser.id)} className="flex w-full justify-between py-2 text-left hover:bg-slate-50">
+            <Link
+              to={`/retailers/${a.advertiser.id}`}
+              className="flex w-full justify-between py-2 text-left hover:bg-slate-50"
+            >
               <span>
                 <span className="font-medium">{a.advertiser.name}</span>
                 <span className="ml-2 text-xs uppercase text-slate-500">{a.health.status}</span>
                 <div className="text-xs text-slate-500">{a.diagnosis.rootCause?.detail ?? ''}</div>
               </span>
               <span className="font-semibold text-red-600">{fmt(a.health.dollarsAtRisk)}</span>
-            </button>
+            </Link>
           </li>
         ))}
       </ul>
