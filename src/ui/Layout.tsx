@@ -11,12 +11,10 @@ export function Layout() {
       <div className="h-1 bg-brand" />
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
         <Link to="/" className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded bg-brand text-sm font-bold text-white">
-            R
-          </span>
-          <span>
-            <span className="block text-base font-bold text-slate-900">Migration Health Command Center</span>
-            <span className="block text-xs text-slate-500">Rakuten Advertising × impact.com migration · synthetic demo data</span>
+          <img src="/rakuten-advertising-logo.svg" alt="Rakuten Advertising" className="h-6 w-auto" />
+          <span className="hidden border-l border-slate-300 pl-3 sm:block">
+            <span className="block text-sm font-bold text-slate-900">Migration Health Command Center</span>
+            <span className="block text-xs text-slate-500">impact.com migration · synthetic demo data</span>
           </span>
         </Link>
         <div className="flex gap-2">

@@ -16,12 +16,7 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-darker p-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl">
-        <div className="mb-4 flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded bg-brand text-sm font-bold text-white">
-            R
-          </span>
-          <span className="text-sm font-semibold text-slate-700">Rakuten Advertising</span>
-        </div>
+        <img src="/rakuten-advertising-logo.svg" alt="Rakuten Advertising" className="mb-4 h-6 w-auto" />
         <h1 className="text-lg font-bold text-slate-900">Migration Health Command Center</h1>
         <p className="mb-5 text-xs text-slate-500">Internal tool · sign in to continue</p>
 
