@@ -1,0 +1,40 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
+import App from './App'
+import { DEMO_EMAIL, DEMO_PASSWORD } from './auth/auth'
+
+beforeEach(() => sessionStorage.clear())
+
+function signIn(email: string, password: string) {
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: email } })
+  fireEvent.change(screen.getByLabelText(/password/i), { target: { value: password } })
+  fireEvent.click(screen.getByRole('button', { name: /sign in/i }))
+}
+
+describe('App auth gate', () => {
+  it('shows the login page and hides the dashboard when not authenticated', () => {
+    render(<App />)
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
+    expect(screen.queryByText(/total revenue at risk/i)).not.toBeInTheDocument()
+  })
+
+  it('rejects incorrect credentials', () => {
+    render(<App />)
+    signIn('nobody@example.com', 'nope')
+    expect(screen.getByRole('alert')).toHaveTextContent(/incorrect/i)
+    expect(screen.queryByText(/total revenue at risk/i)).not.toBeInTheDocument()
+  })
+
+  it('enters the dashboard with the demo credentials', () => {
+    render(<App />)
+    signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    expect(screen.getByText(/total revenue at risk/i)).toBeInTheDocument()
+  })
+
+  it('signs back out to the login page', () => {
+    render(<App />)
+    signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    fireEvent.click(screen.getByRole('button', { name: /sign out/i }))
+    expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
+  })
+})

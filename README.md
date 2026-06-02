@@ -45,7 +45,16 @@ npm install
 npm run dev      # open the printed URL
 ```
 
-The board opens fully migrated, so the at-risk accounts and total revenue at risk are visible immediately. Click any colored tile to drill into its pre/post chart, signals, and the AM playbook, or **How it works** in the header to see the methodology.
+It opens on a sign-in screen (this is an internal tool). Use the demo credentials:
+
+```
+Email:    demo@rakuten.com
+Password: migration2026
+```
+
+> The login is a **demo-only presentation gate** — credentials live in the client bundle and it isn't real security. A production version would use server-side SSO/OAuth.
+
+Once in, the board opens fully migrated, so the at-risk accounts and total revenue at risk are visible immediately. Click any colored tile to drill into its pre/post chart, signals, and the AM playbook, or **How it works** in the header to see the methodology.
 
 ```bash
 npm run test     # 46 tests across the engine, adapters, and UI
