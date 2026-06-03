@@ -43,7 +43,7 @@ describe('PortfolioBoard', () => {
       JSON.stringify({ 'adv-1': [{ id: 'MIG-1', status: 'in_progress' }] }),
     )
     renderBoard(20)
-    expect(screen.getByText('Working')).toBeInTheDocument()
+    expect(screen.getByText('WIP')).toBeInTheDocument()
   })
 
   it('filters retailers by the search box (by name)', () => {
