@@ -1,12 +1,14 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { KpiStrip } from './KpiStrip'
 import { DashboardProvider } from '../app/store'
+import type { PortfolioFilter } from './PortfolioBoard'
 
-function renderStrip(count = 20) {
+function renderStrip(opts: { count?: number; active?: PortfolioFilter; onSelect?: (f: PortfolioFilter) => void } = {}) {
+  const { count = 20, active = 'all', onSelect = () => {} } = opts
   render(
     <DashboardProvider seed={7} count={count}>
-      <KpiStrip />
+      <KpiStrip active={active} onSelect={onSelect} />
     </DashboardProvider>,
   )
 }
@@ -22,7 +24,14 @@ describe('KpiStrip', () => {
   })
 
   it('shows the total account count', () => {
-    renderStrip(20)
+    renderStrip({ count: 20 })
     expect(screen.getByText('20')).toBeInTheDocument()
+  })
+
+  it('calls onSelect with the card filter when clicked', () => {
+    const onSelect = vi.fn()
+    renderStrip({ onSelect })
+    fireEvent.click(screen.getByRole('button', { name: /needs attention/i }))
+    expect(onSelect).toHaveBeenCalledWith('attention')
   })
 })

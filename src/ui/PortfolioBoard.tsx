@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import type { HealthStatus } from '../domain/types'
 
+export type PortfolioFilter = 'all' | 'healthy' | 'attention' | 'at-risk'
+
 const STATUS_COLOR: Record<HealthStatus, string> = {
   healthy: 'bg-emerald-500',
   watch: 'bg-amber-400',
@@ -12,23 +14,39 @@ const STATUS_COLOR: Record<HealthStatus, string> = {
 
 type SortMode = 'default' | 'worst' | 'best'
 
-export function PortfolioBoard() {
+function matchesFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
+  switch (filter) {
+    case 'healthy':
+      return status === 'healthy'
+    case 'attention':
+      return status !== 'healthy'
+    case 'at-risk':
+      return status === 'at-risk' || status === 'critical'
+    default:
+      return true
+  }
+}
+
+export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter }) {
   const { assessments } = useDashboard()
   const [sort, setSort] = useState<SortMode>('default')
 
   const ordered = useMemo(() => {
-    if (sort === 'default') return assessments
-    const copy = [...assessments]
+    const base = assessments.filter((a) => matchesFilter(a.health.status, filter))
+    if (sort === 'default') return base
+    const copy = [...base]
     copy.sort((a, b) =>
       sort === 'worst' ? a.health.score - b.health.score : b.health.score - a.health.score,
     )
     return copy
-  }, [assessments, sort])
+  }, [assessments, sort, filter])
 
   return (
     <section className="p-4">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Retailers</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+          Retailers ({ordered.length})
+        </h2>
         <label className="text-xs text-slate-500">
           <span className="mr-2">Sort</span>
           <select
@@ -43,21 +61,25 @@ export function PortfolioBoard() {
           </select>
         </label>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-        {ordered.map((a) => (
-          <Link
-            key={a.advertiser.id}
-            to={`/retailers/${a.advertiser.id}`}
-            data-testid="account-tile"
-            data-score={a.health.score}
-            className="block rounded-lg border border-slate-200 p-3 text-left hover:border-slate-400"
-          >
-            <div className={`mb-2 h-2 w-full rounded ${STATUS_COLOR[a.health.status]}`} />
-            <div className="truncate text-sm font-medium">{a.advertiser.name}</div>
-            <div className="text-xs text-slate-500">{a.health.status} · {a.health.score}</div>
-          </Link>
-        ))}
-      </div>
+      {ordered.length === 0 ? (
+        <p className="text-sm text-slate-500">No retailers match this filter.</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          {ordered.map((a) => (
+            <Link
+              key={a.advertiser.id}
+              to={`/retailers/${a.advertiser.id}`}
+              data-testid="account-tile"
+              data-score={a.health.score}
+              className="block rounded-lg border border-slate-200 p-3 text-left hover:border-slate-400"
+            >
+              <div className={`mb-2 h-2 w-full rounded ${STATUS_COLOR[a.health.status]}`} />
+              <div className="truncate text-sm font-medium">{a.advertiser.name}</div>
+              <div className="text-xs text-slate-500">{a.health.status} · {a.health.score}</div>
+            </Link>
+          ))}
+        </div>
+      )}
     </section>
   )
 }

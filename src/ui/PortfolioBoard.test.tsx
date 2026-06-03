@@ -2,13 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { PortfolioBoard } from './PortfolioBoard'
+import type { PortfolioFilter } from './PortfolioBoard'
 import { DashboardProvider } from '../app/store'
 
-function renderBoard(count = 20) {
+function renderBoard(count = 20, filter: PortfolioFilter = 'all') {
   render(
     <MemoryRouter>
       <DashboardProvider seed={7} count={count}>
-        <PortfolioBoard />
+        <PortfolioBoard filter={filter} />
       </DashboardProvider>
     </MemoryRouter>,
   )
@@ -37,5 +38,19 @@ describe('PortfolioBoard', () => {
     fireEvent.change(screen.getByLabelText(/sort accounts/i), { target: { value: 'best' } })
     const scores = tileScores()
     expect(scores).toEqual([...scores].sort((a, b) => b - a))
+  })
+
+  it('shows only non-healthy accounts under the "attention" filter', () => {
+    renderBoard(20, 'attention')
+    const scores = tileScores()
+    expect(scores.length).toBeGreaterThan(0)
+    expect(scores.every((s) => s < 85)).toBe(true)
+  })
+
+  it('shows only healthy accounts under the "healthy" filter', () => {
+    renderBoard(20, 'healthy')
+    const scores = tileScores()
+    expect(scores.length).toBeGreaterThan(0)
+    expect(scores.every((s) => s >= 85)).toBe(true)
   })
 })

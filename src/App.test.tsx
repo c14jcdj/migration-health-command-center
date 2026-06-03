@@ -48,4 +48,14 @@ describe('App auth gate', () => {
     expect(screen.getByText(/Account manager/i)).toBeInTheDocument()
     expect(screen.getByText(/← Back to portfolio/)).toBeInTheDocument()
   })
+
+  it('filters the portfolio when a KPI card is clicked', () => {
+    render(<App />)
+    signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    const allCount = screen.getAllByTestId('account-tile').length
+    fireEvent.click(screen.getByRole('button', { name: /needs attention/i }))
+    const filtered = screen.getAllByTestId('account-tile')
+    expect(filtered.length).toBeLessThan(allCount)
+    expect(filtered.every((t) => Number(t.getAttribute('data-score')) < 85)).toBe(true)
+  })
 })
