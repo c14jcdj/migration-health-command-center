@@ -3,15 +3,18 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { RetailerPage } from './RetailerPage'
 import { DashboardProvider } from '../app/store'
+import { WorkflowProvider } from '../app/workflow'
 
 function renderAt(path: string) {
   render(
     <DashboardProvider seed={7} count={20}>
-      <MemoryRouter initialEntries={[path]}>
-        <Routes>
-          <Route path="/retailers/:id" element={<RetailerPage />} />
-        </Routes>
-      </MemoryRouter>
+      <WorkflowProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <Routes>
+            <Route path="/retailers/:id" element={<RetailerPage />} />
+          </Routes>
+        </MemoryRouter>
+      </WorkflowProvider>
     </DashboardProvider>,
   )
 }
@@ -32,5 +35,12 @@ describe('RetailerPage', () => {
   it('handles an unknown retailer id gracefully', () => {
     renderAt('/retailers/does-not-exist')
     expect(screen.getByText(/not found/i)).toBeInTheDocument()
+  })
+
+  it('shows the remediation workflow control for a non-healthy retailer', () => {
+    renderAt('/retailers/adv-1')
+    expect(screen.getByText(/Remediation/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Working' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Resolved' })).toBeInTheDocument()
   })
 })

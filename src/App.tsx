@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { DashboardProvider } from './app/store'
+import { WorkflowProvider } from './app/workflow'
 import { AuthProvider, useAuth } from './auth/useAuth'
 import { LoginPage } from './ui/LoginPage'
 import { Layout } from './ui/Layout'
@@ -11,15 +12,17 @@ function Gate() {
   if (!isAuthenticated) return <LoginPage />
   return (
     <DashboardProvider seed={7} count={48}>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<DashboardHome />} />
-            <Route path="retailers/:id" element={<RetailerPage />} />
-            <Route path="*" element={<DashboardHome />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <WorkflowProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<DashboardHome />} />
+              <Route path="retailers/:id" element={<RetailerPage />} />
+              <Route path="*" element={<DashboardHome />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </WorkflowProvider>
     </DashboardProvider>
   )
 }

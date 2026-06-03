@@ -1,4 +1,5 @@
 import { useDashboard } from '../app/store'
+import { useWorkflow } from '../app/workflow'
 import type { PortfolioFilter } from './PortfolioBoard'
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
@@ -11,21 +12,26 @@ export function KpiStrip({
   onSelect: (filter: PortfolioFilter) => void
 }) {
   const { assessments } = useDashboard()
+  const { statusFor } = useWorkflow()
 
   const total = assessments.length
   const healthy = assessments.filter((a) => a.health.status === 'healthy').length
   const needsAttention = total - healthy
+  const beingWorked = assessments.filter(
+    (a) => a.health.status !== 'healthy' && statusFor(a.advertiser.id) === 'working',
+  ).length
   const revenueAtRisk = assessments.reduce((s, a) => s + a.health.dollarsAtRisk, 0)
 
   const kpis: { key: PortfolioFilter; label: string; value: string; tone: string }[] = [
     { key: 'all', label: 'Accounts migrating', value: String(total), tone: 'text-slate-900' },
     { key: 'healthy', label: 'Healthy', value: String(healthy), tone: 'text-emerald-600' },
     { key: 'attention', label: 'Needs attention', value: String(needsAttention), tone: 'text-orange-600' },
+    { key: 'working', label: 'Being worked', value: String(beingWorked), tone: 'text-brand' },
     { key: 'at-risk', label: 'Total revenue at risk', value: fmtMoney(revenueAtRisk), tone: 'text-red-600' },
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
       {kpis.map((k) => {
         const isActive = active === k.key
         return (

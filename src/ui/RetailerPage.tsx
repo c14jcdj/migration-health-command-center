@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import type { HealthStatus } from '../domain/types'
 import { AccountDrilldown } from './AccountDrilldown'
+import { WorkflowControl } from './WorkflowControl'
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
 
@@ -58,6 +59,13 @@ export function RetailerPage() {
           {a.health.status}
         </span>
       </div>
+
+      {a.health.status !== 'healthy' && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
+          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remediation</span>
+          <WorkflowControl advertiserId={a.advertiser.id} />
+        </div>
+      )}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <div className="rounded-lg border border-slate-200 bg-white p-4">

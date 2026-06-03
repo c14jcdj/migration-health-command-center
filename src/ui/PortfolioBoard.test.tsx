@@ -4,12 +4,15 @@ import { MemoryRouter } from 'react-router-dom'
 import { PortfolioBoard } from './PortfolioBoard'
 import type { PortfolioFilter } from './PortfolioBoard'
 import { DashboardProvider } from '../app/store'
+import { WorkflowProvider } from '../app/workflow'
 
 function renderBoard(count = 20, filter: PortfolioFilter = 'all') {
   render(
     <MemoryRouter>
       <DashboardProvider seed={7} count={count}>
-        <PortfolioBoard filter={filter} />
+        <WorkflowProvider>
+          <PortfolioBoard filter={filter} />
+        </WorkflowProvider>
       </DashboardProvider>
     </MemoryRouter>,
   )

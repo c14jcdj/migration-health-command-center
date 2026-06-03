@@ -58,4 +58,16 @@ describe('App auth gate', () => {
     expect(filtered.length).toBeLessThan(allCount)
     expect(filtered.every((t) => Number(t.getAttribute('data-score')) < 85)).toBe(true)
   })
+
+  it('lets an AM move a retailer through the remediation workflow', () => {
+    render(<App />)
+    signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    // narrow to non-healthy, open the first at-risk retailer
+    fireEvent.click(screen.getByRole('button', { name: /needs attention/i }))
+    fireEvent.click(screen.getAllByTestId('account-tile')[0])
+    // mark it "Working" and confirm the control reflects it
+    const working = screen.getByRole('button', { name: 'Working' })
+    fireEvent.click(working)
+    expect(working).toHaveAttribute('aria-pressed', 'true')
+  })
 })

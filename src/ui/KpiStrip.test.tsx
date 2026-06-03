@@ -2,24 +2,28 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { KpiStrip } from './KpiStrip'
 import { DashboardProvider } from '../app/store'
+import { WorkflowProvider } from '../app/workflow'
 import type { PortfolioFilter } from './PortfolioBoard'
 
 function renderStrip(opts: { count?: number; active?: PortfolioFilter; onSelect?: (f: PortfolioFilter) => void } = {}) {
   const { count = 20, active = 'all', onSelect = () => {} } = opts
   render(
     <DashboardProvider seed={7} count={count}>
-      <KpiStrip active={active} onSelect={onSelect} />
+      <WorkflowProvider>
+        <KpiStrip active={active} onSelect={onSelect} />
+      </WorkflowProvider>
     </DashboardProvider>,
   )
 }
 
 describe('KpiStrip', () => {
-  it('renders the four executive KPI cards', () => {
+  it('renders the executive KPI cards including "Being worked"', () => {
     renderStrip()
-    expect(screen.getAllByTestId('kpi-card')).toHaveLength(4)
+    expect(screen.getAllByTestId('kpi-card')).toHaveLength(5)
     expect(screen.getByText('Accounts migrating')).toBeInTheDocument()
     expect(screen.getByText('Healthy')).toBeInTheDocument()
     expect(screen.getByText('Needs attention')).toBeInTheDocument()
+    expect(screen.getByText('Being worked')).toBeInTheDocument()
     expect(screen.getByText('Total revenue at risk')).toBeInTheDocument()
   })
 

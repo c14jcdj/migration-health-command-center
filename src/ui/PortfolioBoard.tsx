@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
+import { useWorkflow } from '../app/workflow'
 import type { HealthStatus } from '../domain/types'
 
-export type PortfolioFilter = 'all' | 'healthy' | 'attention' | 'at-risk'
+export type PortfolioFilter = 'all' | 'healthy' | 'attention' | 'at-risk' | 'working'
 
 const STATUS_COLOR: Record<HealthStatus, string> = {
   healthy: 'bg-emerald-500',
@@ -14,7 +15,7 @@ const STATUS_COLOR: Record<HealthStatus, string> = {
 
 type SortMode = 'default' | 'worst' | 'best'
 
-function matchesFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
+function matchesHealthFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
   switch (filter) {
     case 'healthy':
       return status === 'healthy'
@@ -29,17 +30,23 @@ function matchesFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
 
 export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter }) {
   const { assessments } = useDashboard()
+  const { statuses, statusFor } = useWorkflow()
   const [sort, setSort] = useState<SortMode>('default')
 
   const ordered = useMemo(() => {
-    const base = assessments.filter((a) => matchesFilter(a.health.status, filter))
+    const base = assessments.filter((a) =>
+      filter === 'working'
+        ? a.health.status !== 'healthy' && statusFor(a.advertiser.id) === 'working'
+        : matchesHealthFilter(a.health.status, filter),
+    )
     if (sort === 'default') return base
     const copy = [...base]
     copy.sort((a, b) =>
       sort === 'worst' ? a.health.score - b.health.score : b.health.score - a.health.score,
     )
     return copy
-  }, [assessments, sort, filter])
+    // statuses is included so the "working" filter recomputes when a status changes.
+  }, [assessments, sort, filter, statuses, statusFor])
 
   return (
     <section className="p-4">
