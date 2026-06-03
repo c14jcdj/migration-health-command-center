@@ -112,6 +112,11 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <span className={`h-2 w-2 rounded-full ${STATUS_COLOR[a.health.status]}`} />
                   {STATUS_LABEL[a.health.status]}
+                  {statusFor(a.advertiser.id) === 'working' && (
+                    <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                      Working
+                    </span>
+                  )}
                 </span>
                 <span className={`text-lg font-bold tabular-nums ${STATUS_TEXT[a.health.status]}`}>{a.health.score}</span>
               </div>

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { PortfolioBoard } from './PortfolioBoard'
@@ -18,6 +18,8 @@ function renderBoard(count = 20, filter: PortfolioFilter = 'all') {
   )
 }
 
+beforeEach(() => sessionStorage.clear())
+
 function tileScores() {
   return screen.getAllByTestId('account-tile').map((t) => Number(t.getAttribute('data-score')))
 }
@@ -33,6 +35,15 @@ describe('PortfolioBoard', () => {
     renderBoard()
     const scores = tileScores()
     expect(scores).toEqual([...scores].sort((a, b) => a - b))
+  })
+
+  it('badges a retailer that is being worked on', () => {
+    sessionStorage.setItem(
+      'mhcc-jira-tickets-v2',
+      JSON.stringify({ 'adv-1': [{ id: 'MIG-1', status: 'in_progress' }] }),
+    )
+    renderBoard(20)
+    expect(screen.getByText('Working')).toBeInTheDocument()
   })
 
   it('filters retailers by the search box (by name)', () => {
