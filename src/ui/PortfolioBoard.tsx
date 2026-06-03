@@ -67,14 +67,17 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
 
   const ordered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return assessments.filter((a) => {
-      const passesFilter =
-        filter === 'working'
-          ? a.health.status !== 'healthy' && statusFor(a.advertiser.id) === 'working'
-          : matchesHealthFilter(a.health.status, filter)
-      const passesSearch = q === '' || a.advertiser.name.toLowerCase().includes(q)
-      return passesFilter && passesSearch
-    })
+    return assessments
+      .filter((a) => {
+        const passesFilter =
+          filter === 'working'
+            ? a.health.status !== 'healthy' && statusFor(a.advertiser.id) === 'working'
+            : matchesHealthFilter(a.health.status, filter)
+        const passesSearch = q === '' || a.advertiser.name.toLowerCase().includes(q)
+        return passesFilter && passesSearch
+      })
+      // Default order: unhealthy first (lowest health score at the top).
+      .sort((a, b) => a.health.score - b.health.score)
     // tickets is included so the "working" filter recomputes when a ticket changes.
   }, [assessments, query, filter, tickets, statusFor])
 

@@ -29,6 +29,12 @@ describe('PortfolioBoard', () => {
     expect(screen.getAllByTestId('account-tile')).toHaveLength(12)
   })
 
+  it('orders retailers unhealthy first by default', () => {
+    renderBoard()
+    const scores = tileScores()
+    expect(scores).toEqual([...scores].sort((a, b) => a - b))
+  })
+
   it('filters retailers by the search box (by name)', () => {
     renderBoard()
     const all = screen.getAllByTestId('account-tile').length
