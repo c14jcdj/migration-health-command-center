@@ -2,7 +2,7 @@ import type { WorkflowStatus } from '../app/workflow'
 
 const LABEL: Record<WorkflowStatus, string> = {
   new: 'New',
-  working: 'Working',
+  working: 'WIP',
   resolved: 'Resolved',
 }
 
