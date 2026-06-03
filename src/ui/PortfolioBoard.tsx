@@ -23,6 +23,23 @@ const STATUS_LABEL: Record<HealthStatus, string> = {
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
 
+// Monogram avatar — a logo-shaped stand-in. Cool-toned tints only, so they never
+// collide with the status colors (green/amber/orange/red).
+const AVATAR_TINTS = [
+  'bg-indigo-100 text-indigo-700',
+  'bg-violet-100 text-violet-700',
+  'bg-sky-100 text-sky-700',
+  'bg-fuchsia-100 text-fuchsia-700',
+  'bg-cyan-100 text-cyan-700',
+  'bg-slate-100 text-slate-700',
+]
+
+function avatarTint(name: string): string {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = (h + name.charCodeAt(i)) % AVATAR_TINTS.length
+  return AVATAR_TINTS[h]
+}
+
 type SortMode = 'default' | 'worst' | 'best'
 
 function matchesHealthFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
@@ -97,7 +114,14 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
                 </span>
                 <span className="text-lg font-bold tabular-nums text-slate-900">{a.health.score}</span>
               </div>
-              <div className="truncate font-semibold text-slate-900">{a.advertiser.name}</div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${avatarTint(a.advertiser.name)}`}
+                >
+                  {a.advertiser.name.charAt(0)}
+                </span>
+                <span className="truncate font-semibold text-slate-900">{a.advertiser.name}</span>
+              </div>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                 <div
                   className={`h-full rounded-full ${STATUS_COLOR[a.health.status]}`}
