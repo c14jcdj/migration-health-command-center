@@ -21,6 +21,13 @@ const STATUS_LABEL: Record<HealthStatus, string> = {
   critical: 'Critical',
 }
 
+const STATUS_TEXT: Record<HealthStatus, string> = {
+  healthy: 'text-emerald-600',
+  watch: 'text-amber-600',
+  'at-risk': 'text-orange-600',
+  critical: 'text-red-600',
+}
+
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
 
 // Monogram avatar — a logo-shaped stand-in. Cool-toned tints only, so they never
@@ -112,7 +119,7 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
                   <span className={`h-2 w-2 rounded-full ${STATUS_COLOR[a.health.status]}`} />
                   {STATUS_LABEL[a.health.status]}
                 </span>
-                <span className="text-lg font-bold tabular-nums text-slate-900">{a.health.score}</span>
+                <span className={`text-lg font-bold tabular-nums ${STATUS_TEXT[a.health.status]}`}>{a.health.score}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span
