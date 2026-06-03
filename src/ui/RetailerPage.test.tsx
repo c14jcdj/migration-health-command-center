@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { RetailerPage } from './RetailerPage'
 import { DashboardProvider } from '../app/store'
@@ -18,6 +18,8 @@ function renderAt(path: string) {
     </DashboardProvider>,
   )
 }
+
+beforeEach(() => sessionStorage.clear())
 
 describe('RetailerPage', () => {
   it('shows the account manager contact and key metrics for a retailer', () => {
@@ -42,5 +44,18 @@ describe('RetailerPage', () => {
     expect(screen.getByText(/Remediation/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Working' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Resolved' })).toBeInTheDocument()
+  })
+
+  it('creates a Jira ticket, moves status to Working, and shows the ticket ref', () => {
+    renderAt('/retailers/adv-1')
+    fireEvent.click(screen.getByRole('button', { name: /create jira ticket/i }))
+    // status control reflects "Working"
+    expect(screen.getByRole('button', { name: 'Working' })).toHaveAttribute('aria-pressed', 'true')
+    // a JIRA-style ticket reference is now shown as a link
+    const ref = screen.getByText(/MIG-\d+/)
+    expect(ref).toBeInTheDocument()
+    expect(ref.closest('a')?.getAttribute('href')).toMatch(/\/browse\/MIG-\d+$/)
+    // the button is gone once a ticket exists
+    expect(screen.queryByRole('button', { name: /create jira ticket/i })).not.toBeInTheDocument()
   })
 })

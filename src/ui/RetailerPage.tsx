@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useDashboard } from '../app/store'
+import { useWorkflow } from '../app/workflow'
 import type { HealthStatus } from '../domain/types'
 import { AccountDrilldown } from './AccountDrilldown'
 import { WorkflowControl } from './WorkflowControl'
@@ -16,6 +17,7 @@ const STATUS_BADGE: Record<HealthStatus, string> = {
 export function RetailerPage() {
   const { id } = useParams()
   const { assessments, currentDay } = useDashboard()
+  const { ticketFor, createTicket } = useWorkflow()
   const a = assessments.find((x) => x.advertiser.id === id)
 
   if (!a) {
@@ -31,6 +33,7 @@ export function RetailerPage() {
 
   const migratedPartners = a.facts.partners.filter((p) => p.migrated).length
   const dayIntoMigration = Math.max(0, currentDay - a.advertiser.goLiveDay)
+  const ticket = ticketFor(a.advertiser.id)
 
   const metrics: { label: string; value: string; danger?: boolean }[] = [
     { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
@@ -64,6 +67,24 @@ export function RetailerPage() {
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remediation</span>
           <WorkflowControl advertiserId={a.advertiser.id} />
+          {ticket ? (
+            <a
+              href={`https://rakuten.atlassian.net/browse/${ticket}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs font-medium text-brand hover:bg-slate-50"
+            >
+              Tracked in Jira · {ticket}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => createTicket(a.advertiser.id)}
+              className="cursor-pointer rounded bg-brand px-3 py-1 text-sm font-medium text-white hover:bg-brand-dark"
+            >
+              Create Jira ticket
+            </button>
+          )}
         </div>
       )}
 
