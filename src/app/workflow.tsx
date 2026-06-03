@@ -10,7 +10,8 @@ export interface JiraTicket {
   status: JiraStatus
 }
 
-const STORAGE_KEY = 'mhcc-workflow'
+// Bumped key: ignores any data persisted under the previous (single-ticket) schema.
+const STORAGE_KEY = 'mhcc-jira-tickets-v2'
 
 interface WorkflowState {
   tickets: Record<string, JiraTicket[]>
@@ -24,7 +25,13 @@ const Ctx = createContext<WorkflowState | null>(null)
 
 function load(): Record<string, JiraTicket[]> {
   try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}')
+    const raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}')
+    // Defensive: keep only well-formed array entries so stale/old-shape data can't crash.
+    const clean: Record<string, JiraTicket[]> = {}
+    for (const [k, v] of Object.entries(raw)) {
+      if (Array.isArray(v)) clean[k] = v as JiraTicket[]
+    }
+    return clean
   } catch {
     return {}
   }
@@ -39,7 +46,7 @@ function ticketBase(advertiserId: string): number {
 
 // A retailer is "working" while any ticket is open, "resolved" once all are done, else "new".
 function deriveStatus(list: JiraTicket[]): WorkflowStatus {
-  if (list.length === 0) return 'new'
+  if (!Array.isArray(list) || list.length === 0) return 'new'
   return list.some((t) => t.status === 'in_progress') ? 'working' : 'resolved'
 }
 
@@ -70,7 +77,10 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  const ticketsFor = (advertiserId: string): JiraTicket[] => tickets[advertiserId] ?? []
+  const ticketsFor = (advertiserId: string): JiraTicket[] => {
+    const v = tickets[advertiserId]
+    return Array.isArray(v) ? v : []
+  }
   const statusFor = (advertiserId: string): WorkflowStatus => deriveStatus(ticketsFor(advertiserId))
 
   return (

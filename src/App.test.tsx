@@ -59,6 +59,17 @@ describe('App auth gate', () => {
     expect(filtered.every((t) => Number(t.getAttribute('data-score')) < 85)).toBe(true)
   })
 
+  it('does not crash on stale/old-shape workflow data in storage', () => {
+    // simulate the previous single-ticket-object schema lingering in sessionStorage
+    sessionStorage.setItem(
+      'mhcc-jira-tickets-v2',
+      JSON.stringify({ 'adv-1': { id: 'MIG-1', status: 'in_progress' } }),
+    )
+    render(<App />)
+    signIn(DEMO_EMAIL, DEMO_PASSWORD)
+    expect(screen.getByText(/total revenue at risk/i)).toBeInTheDocument()
+  })
+
   it('creates and resolves Jira tickets from a retailer page', () => {
     render(<App />)
     signIn(DEMO_EMAIL, DEMO_PASSWORD)
