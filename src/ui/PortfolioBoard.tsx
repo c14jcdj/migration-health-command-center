@@ -13,6 +13,15 @@ const STATUS_COLOR: Record<HealthStatus, string> = {
   critical: 'bg-red-600',
 }
 
+const STATUS_LABEL: Record<HealthStatus, string> = {
+  healthy: 'Healthy',
+  watch: 'Watch',
+  'at-risk': 'At risk',
+  critical: 'Critical',
+}
+
+const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
+
 type SortMode = 'default' | 'worst' | 'best'
 
 function matchesHealthFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
@@ -71,18 +80,36 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
       {ordered.length === 0 ? (
         <p className="text-sm text-slate-500">No retailers match this filter.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {ordered.map((a) => (
             <Link
               key={a.advertiser.id}
               to={`/retailers/${a.advertiser.id}`}
               data-testid="account-tile"
               data-score={a.health.score}
-              className="block rounded-lg border border-slate-200 p-3 text-left hover:border-slate-400"
+              className="group block rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
             >
-              <div className={`mb-2 h-2 w-full rounded ${STATUS_COLOR[a.health.status]}`} />
-              <div className="truncate text-sm font-medium">{a.advertiser.name}</div>
-              <div className="text-xs text-slate-500">{a.health.status} · {a.health.score}</div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                  <span className={`h-2 w-2 rounded-full ${STATUS_COLOR[a.health.status]}`} />
+                  {STATUS_LABEL[a.health.status]}
+                </span>
+                <span className="text-lg font-bold tabular-nums text-slate-900">{a.health.score}</span>
+              </div>
+              <div className="truncate font-semibold text-slate-900">{a.advertiser.name}</div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className={`h-full rounded-full ${STATUS_COLOR[a.health.status]}`}
+                  style={{ width: `${a.health.score}%` }}
+                />
+              </div>
+              <div className="mt-2 text-xs">
+                {a.health.dollarsAtRisk > 0 ? (
+                  <span className="font-medium text-red-600">{fmtMoney(a.health.dollarsAtRisk)} at risk</span>
+                ) : (
+                  <span className="text-slate-400">No revenue at risk</span>
+                )}
+              </div>
             </Link>
           ))}
         </div>
