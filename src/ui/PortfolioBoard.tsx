@@ -30,7 +30,7 @@ function matchesHealthFilter(status: HealthStatus, filter: PortfolioFilter): boo
 
 export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter }) {
   const { assessments } = useDashboard()
-  const { statuses, statusFor } = useWorkflow()
+  const { tickets, statusFor } = useWorkflow()
   const [sort, setSort] = useState<SortMode>('default')
 
   const ordered = useMemo(() => {
@@ -45,8 +45,8 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
       sort === 'worst' ? a.health.score - b.health.score : b.health.score - a.health.score,
     )
     return copy
-    // statuses is included so the "working" filter recomputes when a status changes.
-  }, [assessments, sort, filter, statuses, statusFor])
+    // tickets is included so the "working" filter recomputes when a ticket changes.
+  }, [assessments, sort, filter, tickets, statusFor])
 
   return (
     <section className="p-4">

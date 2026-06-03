@@ -59,15 +59,19 @@ describe('App auth gate', () => {
     expect(filtered.every((t) => Number(t.getAttribute('data-score')) < 85)).toBe(true)
   })
 
-  it('lets an AM move a retailer through the remediation workflow', () => {
+  it('drives remediation from the Jira ticket: New → Working → Resolved', () => {
     render(<App />)
     signIn(DEMO_EMAIL, DEMO_PASSWORD)
     // narrow to non-healthy, open the first at-risk retailer
     fireEvent.click(screen.getByRole('button', { name: /needs attention/i }))
     fireEvent.click(screen.getAllByTestId('account-tile')[0])
-    // mark it "Working" and confirm the control reflects it
-    const working = screen.getByRole('button', { name: 'Working' })
-    fireEvent.click(working)
-    expect(working).toHaveAttribute('aria-pressed', 'true')
+    // starts New (no ticket)
+    expect(screen.getByTestId('active-stage')).toHaveTextContent('New')
+    // create ticket → Working
+    fireEvent.click(screen.getByRole('button', { name: /create jira ticket/i }))
+    expect(screen.getByTestId('active-stage')).toHaveTextContent('Working')
+    // mark done → Resolved
+    fireEvent.click(screen.getByRole('button', { name: /mark ticket done/i }))
+    expect(screen.getByTestId('active-stage')).toHaveTextContent('Resolved')
   })
 })

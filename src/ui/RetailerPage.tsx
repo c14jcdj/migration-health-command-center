@@ -3,7 +3,7 @@ import { useDashboard } from '../app/store'
 import { useWorkflow } from '../app/workflow'
 import type { HealthStatus } from '../domain/types'
 import { AccountDrilldown } from './AccountDrilldown'
-import { WorkflowControl } from './WorkflowControl'
+import { WorkflowStages } from './WorkflowControl'
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
 
@@ -17,7 +17,7 @@ const STATUS_BADGE: Record<HealthStatus, string> = {
 export function RetailerPage() {
   const { id } = useParams()
   const { assessments, currentDay } = useDashboard()
-  const { ticketFor, createTicket } = useWorkflow()
+  const { statusFor, ticketFor, createTicket, resolveTicket } = useWorkflow()
   const a = assessments.find((x) => x.advertiser.id === id)
 
   if (!a) {
@@ -34,6 +34,7 @@ export function RetailerPage() {
   const migratedPartners = a.facts.partners.filter((p) => p.migrated).length
   const dayIntoMigration = Math.max(0, currentDay - a.advertiser.goLiveDay)
   const ticket = ticketFor(a.advertiser.id)
+  const stage = statusFor(a.advertiser.id)
 
   const metrics: { label: string; value: string; danger?: boolean }[] = [
     { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
@@ -66,23 +67,33 @@ export function RetailerPage() {
       {a.health.status !== 'healthy' && (
         <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
           <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remediation</span>
-          <WorkflowControl advertiserId={a.advertiser.id} />
-          {ticket ? (
-            <a
-              href={`https://rakuten.atlassian.net/browse/${ticket}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs font-medium text-brand hover:bg-slate-50"
-            >
-              Tracked in Jira · {ticket}
-            </a>
-          ) : (
+          <WorkflowStages status={stage} />
+          {!ticket && (
             <button
               type="button"
               onClick={() => createTicket(a.advertiser.id)}
               className="cursor-pointer rounded bg-brand px-3 py-1 text-sm font-medium text-white hover:bg-brand-dark"
             >
               Create Jira ticket
+            </button>
+          )}
+          {ticket && (
+            <a
+              href={`https://rakuten.atlassian.net/browse/${ticket.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs font-medium text-brand hover:bg-slate-50"
+            >
+              Tracked in Jira · {ticket.id} · {ticket.status === 'done' ? 'Done' : 'In Progress'}
+            </a>
+          )}
+          {ticket && ticket.status === 'in_progress' && (
+            <button
+              type="button"
+              onClick={() => resolveTicket(a.advertiser.id)}
+              className="cursor-pointer rounded border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Mark ticket Done
             </button>
           )}
         </div>

@@ -39,23 +39,26 @@ describe('RetailerPage', () => {
     expect(screen.getByText(/not found/i)).toBeInTheDocument()
   })
 
-  it('shows the remediation workflow control for a non-healthy retailer', () => {
+  it('starts a non-healthy retailer at the "New" stage with a create-ticket action', () => {
     renderAt('/retailers/adv-1')
     expect(screen.getByText(/Remediation/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Working' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Resolved' })).toBeInTheDocument()
+    expect(screen.getByTestId('active-stage')).toHaveTextContent('New')
+    expect(screen.getByRole('button', { name: /create jira ticket/i })).toBeInTheDocument()
   })
 
-  it('creates a Jira ticket, moves status to Working, and shows the ticket ref', () => {
+  it('derives Working from an in-progress ticket and Resolved from a done ticket', () => {
     renderAt('/retailers/adv-1')
+
+    // Create the ticket → stage derives to Working, ref link shown, create button gone
     fireEvent.click(screen.getByRole('button', { name: /create jira ticket/i }))
-    // status control reflects "Working"
-    expect(screen.getByRole('button', { name: 'Working' })).toHaveAttribute('aria-pressed', 'true')
-    // a JIRA-style ticket reference is now shown as a link
+    expect(screen.getByTestId('active-stage')).toHaveTextContent('Working')
     const ref = screen.getByText(/MIG-\d+/)
-    expect(ref).toBeInTheDocument()
     expect(ref.closest('a')?.getAttribute('href')).toMatch(/\/browse\/MIG-\d+$/)
-    // the button is gone once a ticket exists
     expect(screen.queryByRole('button', { name: /create jira ticket/i })).not.toBeInTheDocument()
+
+    // Mark the ticket Done → stage derives to Resolved
+    fireEvent.click(screen.getByRole('button', { name: /mark ticket done/i }))
+    expect(screen.getByTestId('active-stage')).toHaveTextContent('Resolved')
+    expect(screen.queryByRole('button', { name: /mark ticket done/i })).not.toBeInTheDocument()
   })
 })

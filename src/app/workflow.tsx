@@ -1,31 +1,40 @@
 import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 
+// Display stage shown in the UI — DERIVED from the Jira ticket, never set directly.
 export type WorkflowStatus = 'new' | 'working' | 'resolved'
+
+// The Jira ticket is the source of truth.
+export type JiraStatus = 'in_progress' | 'done'
+export interface JiraTicket {
+  id: string
+  status: JiraStatus
+}
 
 const STORAGE_KEY = 'mhcc-workflow'
 
-interface Persisted {
-  statuses: Record<string, WorkflowStatus>
-  tickets: Record<string, string>
-}
-
-interface WorkflowState extends Persisted {
+interface WorkflowState {
+  tickets: Record<string, JiraTicket>
   statusFor: (advertiserId: string) => WorkflowStatus
-  ticketFor: (advertiserId: string) => string | undefined
-  setStatus: (advertiserId: string, status: WorkflowStatus) => void
+  ticketFor: (advertiserId: string) => JiraTicket | undefined
   createTicket: (advertiserId: string) => void
+  resolveTicket: (advertiserId: string) => void
 }
 
 const Ctx = createContext<WorkflowState | null>(null)
 
-function load(): Persisted {
+function load(): Record<string, JiraTicket> {
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}')
-    return { statuses: parsed.statuses ?? {}, tickets: parsed.tickets ?? {} }
+    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}')
   } catch {
-    return { statuses: {}, tickets: {} }
+    return {}
   }
+}
+
+// Map the Jira ticket state onto the remediation stage shown in the UI.
+function deriveStatus(ticket: JiraTicket | undefined): WorkflowStatus {
+  if (!ticket) return 'new'
+  return ticket.status === 'done' ? 'resolved' : 'working'
 }
 
 // Deterministic JIRA-style ticket id so the same account always maps to the same ref.
@@ -36,34 +45,34 @@ function makeTicketId(advertiserId: string): string {
 }
 
 export function WorkflowProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<Persisted>(load)
+  const [tickets, setTickets] = useState<Record<string, JiraTicket>>(load)
 
-  const persist = (next: Persisted): Persisted => {
+  const persist = (next: Record<string, JiraTicket>) => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     return next
   }
 
-  const setStatus = (advertiserId: string, status: WorkflowStatus) => {
-    setState((prev) => persist({ ...prev, statuses: { ...prev.statuses, [advertiserId]: status } }))
-  }
-
-  // Demo stand-in for a Jira integration: assign a ticket ref and move work into "Working".
+  // Demo stand-in for a Jira integration: open a ticket in "In Progress".
   const createTicket = (advertiserId: string) => {
-    setState((prev) => {
-      const ticket = prev.tickets[advertiserId] ?? makeTicketId(advertiserId)
-      return persist({
-        statuses: { ...prev.statuses, [advertiserId]: 'working' },
-        tickets: { ...prev.tickets, [advertiserId]: ticket },
-      })
+    setTickets((prev) => {
+      if (prev[advertiserId]) return prev
+      return persist({ ...prev, [advertiserId]: { id: makeTicketId(advertiserId), status: 'in_progress' } })
     })
   }
 
-  // Any account not yet touched is "new" — i.e. flagged but not picked up.
-  const statusFor = (advertiserId: string): WorkflowStatus => state.statuses[advertiserId] ?? 'new'
-  const ticketFor = (advertiserId: string): string | undefined => state.tickets[advertiserId]
+  const resolveTicket = (advertiserId: string) => {
+    setTickets((prev) => {
+      const ticket = prev[advertiserId]
+      if (!ticket) return prev
+      return persist({ ...prev, [advertiserId]: { ...ticket, status: 'done' } })
+    })
+  }
+
+  const ticketFor = (advertiserId: string): JiraTicket | undefined => tickets[advertiserId]
+  const statusFor = (advertiserId: string): WorkflowStatus => deriveStatus(tickets[advertiserId])
 
   return (
-    <Ctx.Provider value={{ ...state, statusFor, ticketFor, setStatus, createTicket }}>
+    <Ctx.Provider value={{ tickets, statusFor, ticketFor, createTicket, resolveTicket }}>
       {children}
     </Ctx.Provider>
   )

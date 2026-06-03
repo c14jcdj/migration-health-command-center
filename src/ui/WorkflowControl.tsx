@@ -1,4 +1,3 @@
-import { useWorkflow } from '../app/workflow'
 import type { WorkflowStatus } from '../app/workflow'
 
 const ORDER: WorkflowStatus[] = ['new', 'working', 'resolved']
@@ -23,26 +22,27 @@ export function WorkflowBadge({ status }: { status: WorkflowStatus }) {
   )
 }
 
-export function WorkflowControl({ advertiserId }: { advertiserId: string }) {
-  const { statusFor, setStatus } = useWorkflow()
-  const current = statusFor(advertiserId)
-
+// Read-only indicator — the active stage is DERIVED from the Jira ticket, not clickable.
+export function WorkflowStages({ status }: { status: WorkflowStatus }) {
   return (
-    <div className="inline-flex rounded-lg border border-slate-200 p-0.5">
+    <div
+      role="group"
+      aria-label="Remediation status"
+      className="inline-flex rounded-lg border border-slate-200 p-0.5"
+    >
       {ORDER.map((s) => {
-        const isActive = current === s
+        const active = s === status
         return (
-          <button
+          <span
             key={s}
-            type="button"
-            aria-pressed={isActive}
-            onClick={() => setStatus(advertiserId, s)}
-            className={`cursor-pointer rounded-md px-3 py-1 text-sm font-medium ${
-              isActive ? 'bg-brand text-white' : 'text-slate-600 hover:bg-slate-100'
+            data-testid={active ? 'active-stage' : undefined}
+            aria-current={active ? 'step' : undefined}
+            className={`rounded-md px-3 py-1 text-sm font-medium ${
+              active ? 'bg-brand text-white' : 'text-slate-400'
             }`}
           >
             {LABEL[s]}
-          </button>
+          </span>
         )
       })}
     </div>
