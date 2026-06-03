@@ -19,9 +19,9 @@ function tileScores() {
 }
 
 describe('PortfolioBoard', () => {
-  it('renders a headline $-at-risk figure and one tile per account', () => {
+  it('renders one tile per account under a Retailers heading', () => {
     renderBoard(12)
-    expect(screen.getByText(/at risk/i)).toBeInTheDocument()
+    expect(screen.getByText(/retailers/i)).toBeInTheDocument()
     expect(screen.getAllByTestId('account-tile')).toHaveLength(12)
   })
 

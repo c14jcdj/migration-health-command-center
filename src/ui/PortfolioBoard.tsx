@@ -10,15 +10,11 @@ const STATUS_COLOR: Record<HealthStatus, string> = {
   critical: 'bg-red-600',
 }
 
-const fmt = (n: number) => `$${Math.round(n).toLocaleString()}`
-
 type SortMode = 'default' | 'worst' | 'best'
 
 export function PortfolioBoard() {
   const { assessments } = useDashboard()
   const [sort, setSort] = useState<SortMode>('default')
-
-  const totalAtRisk = assessments.reduce((s, a) => s + a.health.dollarsAtRisk, 0)
 
   const ordered = useMemo(() => {
     if (sort === 'default') return assessments
@@ -31,11 +27,8 @@ export function PortfolioBoard() {
 
   return (
     <section className="p-4">
-      <div className="mb-4 flex items-end justify-between">
-        <div>
-          <div className="text-sm uppercase tracking-wide text-slate-500">Total revenue at risk</div>
-          <div className="text-3xl font-bold text-red-600">{fmt(totalAtRisk)}</div>
-        </div>
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Retailers</h2>
         <label className="text-xs text-slate-500">
           <span className="mr-2">Sort</span>
           <select
