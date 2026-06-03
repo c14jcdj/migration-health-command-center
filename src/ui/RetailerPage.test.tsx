@@ -32,6 +32,9 @@ describe('RetailerPage', () => {
     expect(screen.getByText(/Annual contract value/i)).toBeInTheDocument()
     expect(screen.getByText(/Revenue at risk/i)).toBeInTheDocument()
     expect(screen.getByText(/Account manager/i)).toBeInTheDocument()
+    // migration metric shows an actual calendar date
+    expect(screen.getByText(/Migrated/i)).toBeInTheDocument()
+    expect(screen.getByText(/\b2026\b/)).toBeInTheDocument()
   })
 
   it('handles an unknown retailer id gracefully', () => {

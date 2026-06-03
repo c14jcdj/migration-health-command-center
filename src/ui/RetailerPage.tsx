@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import { useWorkflow } from '../app/workflow'
+import { dateForDay, formatDate } from '../app/dates'
 import type { HealthStatus } from '../domain/types'
 import { AccountDrilldown } from './AccountDrilldown'
 import { WorkflowStages } from './WorkflowControl'
@@ -33,6 +34,7 @@ export function RetailerPage() {
 
   const migratedPartners = a.facts.partners.filter((p) => p.migrated).length
   const dayIntoMigration = Math.max(0, currentDay - a.advertiser.goLiveDay)
+  const goLiveDate = formatDate(dateForDay(a.advertiser.goLiveDay))
   const ticket = ticketFor(a.advertiser.id)
   const stage = statusFor(a.advertiser.id)
 
@@ -40,7 +42,7 @@ export function RetailerPage() {
     { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
     { label: 'Health score', value: `${a.health.score} / 100` },
     { label: 'Revenue at risk', value: fmtMoney(a.health.dollarsAtRisk), danger: a.health.dollarsAtRisk > 0 },
-    { label: 'Migration', value: `${a.advertiser.migrationStatus} · day +${dayIntoMigration}` },
+    { label: 'Migrated', value: `${goLiveDate} · day +${dayIntoMigration}` },
     { label: 'Partners migrated', value: `${migratedPartners} / ${a.facts.partners.length}` },
     { label: 'Catalog items live', value: a.facts.catalogItemCountPost.toLocaleString() },
   ]
