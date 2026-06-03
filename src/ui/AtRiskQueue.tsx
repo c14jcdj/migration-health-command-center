@@ -38,7 +38,9 @@ export function AtRiskQueue() {
                   <span className={`font-medium ${resolved ? 'line-through' : ''}`}>
                     {a.advertiser.name}
                   </span>
-                  <span className="ml-2"><WorkflowBadge status={status} /></span>
+                  {status !== 'new' && (
+                    <span className="ml-2"><WorkflowBadge status={status} /></span>
+                  )}
                   <div className="text-xs text-slate-500">{a.diagnosis.rootCause?.detail ?? ''}</div>
                 </span>
                 <span className={`font-semibold ${a.health.dollarsAtRisk > 0 ? 'text-red-600' : 'text-slate-900'}`}>
