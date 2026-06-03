@@ -47,8 +47,6 @@ function avatarTint(name: string): string {
   return AVATAR_TINTS[h]
 }
 
-type SortMode = 'default' | 'worst' | 'best'
-
 function matchesHealthFilter(status: HealthStatus, filter: PortfolioFilter): boolean {
   switch (filter) {
     case 'healthy':
@@ -65,22 +63,20 @@ function matchesHealthFilter(status: HealthStatus, filter: PortfolioFilter): boo
 export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter }) {
   const { assessments } = useDashboard()
   const { tickets, statusFor } = useWorkflow()
-  const [sort, setSort] = useState<SortMode>('default')
+  const [query, setQuery] = useState('')
 
   const ordered = useMemo(() => {
-    const base = assessments.filter((a) =>
-      filter === 'working'
-        ? a.health.status !== 'healthy' && statusFor(a.advertiser.id) === 'working'
-        : matchesHealthFilter(a.health.status, filter),
-    )
-    if (sort === 'default') return base
-    const copy = [...base]
-    copy.sort((a, b) =>
-      sort === 'worst' ? a.health.score - b.health.score : b.health.score - a.health.score,
-    )
-    return copy
+    const q = query.trim().toLowerCase()
+    return assessments.filter((a) => {
+      const passesFilter =
+        filter === 'working'
+          ? a.health.status !== 'healthy' && statusFor(a.advertiser.id) === 'working'
+          : matchesHealthFilter(a.health.status, filter)
+      const passesSearch = q === '' || a.advertiser.name.toLowerCase().includes(q)
+      return passesFilter && passesSearch
+    })
     // tickets is included so the "working" filter recomputes when a ticket changes.
-  }, [assessments, sort, filter, tickets, statusFor])
+  }, [assessments, query, filter, tickets, statusFor])
 
   return (
     <section className="p-4">
@@ -88,22 +84,17 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
           Retailers ({ordered.length})
         </h2>
-        <label className="text-xs text-slate-500">
-          <span className="mr-2">Sort</span>
-          <select
-            aria-label="Sort accounts"
-            value={sort}
-            onChange={(e) => setSort(e.target.value as SortMode)}
-            className="rounded border border-slate-300 px-2 py-1 text-sm text-slate-700"
-          >
-            <option value="default">Default</option>
-            <option value="worst">Health: worst first</option>
-            <option value="best">Health: best first</option>
-          </select>
-        </label>
+        <input
+          type="search"
+          aria-label="Search retailers"
+          placeholder="Search retailers…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="w-48 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+        />
       </div>
       {ordered.length === 0 ? (
-        <p className="text-sm text-slate-500">No retailers match this filter.</p>
+        <p className="text-sm text-slate-500">No retailers match.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {ordered.map((a) => (

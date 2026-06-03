@@ -29,18 +29,13 @@ describe('PortfolioBoard', () => {
     expect(screen.getAllByTestId('account-tile')).toHaveLength(12)
   })
 
-  it('sorts accounts by worst health first', () => {
+  it('filters retailers by the search box (by name)', () => {
     renderBoard()
-    fireEvent.change(screen.getByLabelText(/sort accounts/i), { target: { value: 'worst' } })
-    const scores = tileScores()
-    expect(scores).toEqual([...scores].sort((a, b) => a - b))
-  })
-
-  it('sorts accounts by best health first', () => {
-    renderBoard()
-    fireEvent.change(screen.getByLabelText(/sort accounts/i), { target: { value: 'best' } })
-    const scores = tileScores()
-    expect(scores).toEqual([...scores].sort((a, b) => b - a))
+    const all = screen.getAllByTestId('account-tile').length
+    fireEvent.change(screen.getByLabelText(/search retailers/i), { target: { value: 'globex' } })
+    const filtered = screen.getAllByTestId('account-tile')
+    expect(filtered.length).toBeLessThan(all)
+    filtered.forEach((t) => expect(t.textContent?.toLowerCase()).toContain('globex'))
   })
 
   it('shows only non-healthy accounts under the "attention" filter', () => {
