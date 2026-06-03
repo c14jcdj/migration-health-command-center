@@ -17,13 +17,13 @@ function renderStrip(opts: { count?: number; active?: PortfolioFilter; onSelect?
 }
 
 describe('KpiStrip', () => {
-  it('renders the executive KPI cards including "Being worked"', () => {
+  it('renders the executive KPI cards including "Work in progress"', () => {
     renderStrip()
     expect(screen.getAllByTestId('kpi-card')).toHaveLength(5)
     expect(screen.getByText('Accounts migrating')).toBeInTheDocument()
     expect(screen.getByText('Healthy')).toBeInTheDocument()
     expect(screen.getByText('Needs attention')).toBeInTheDocument()
-    expect(screen.getByText('Being worked')).toBeInTheDocument()
+    expect(screen.getByText('Work in progress')).toBeInTheDocument()
     expect(screen.getByText('Total revenue at risk')).toBeInTheDocument()
   })
 

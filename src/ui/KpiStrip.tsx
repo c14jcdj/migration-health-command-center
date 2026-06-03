@@ -26,7 +26,7 @@ export function KpiStrip({
     { key: 'all', label: 'Accounts migrating', value: String(total), tone: 'text-slate-900' },
     { key: 'healthy', label: 'Healthy', value: String(healthy), tone: 'text-emerald-600' },
     { key: 'attention', label: 'Needs attention', value: String(needsAttention), tone: 'text-orange-600' },
-    { key: 'working', label: 'Being worked', value: String(beingWorked), tone: 'text-brand' },
+    { key: 'working', label: 'Work in progress', value: String(beingWorked), tone: 'text-brand' },
     {
       key: 'at-risk',
       label: 'Total revenue at risk',
