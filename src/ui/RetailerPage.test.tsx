@@ -42,26 +42,28 @@ describe('RetailerPage', () => {
     expect(screen.getByText(/not found/i)).toBeInTheDocument()
   })
 
-  it('starts a non-healthy retailer at the "New" stage with a create-ticket action', () => {
+  it('shows a create-ticket action and an empty ticket list for a non-healthy retailer', () => {
     renderAt('/retailers/adv-1')
     expect(screen.getByText(/Remediation/i)).toBeInTheDocument()
-    expect(screen.getByTestId('active-stage')).toHaveTextContent('New')
     expect(screen.getByRole('button', { name: /create jira ticket/i })).toBeInTheDocument()
+    expect(screen.getByText(/No Jira tickets yet/i)).toBeInTheDocument()
   })
 
-  it('derives Working from an in-progress ticket and Resolved from a done ticket', () => {
+  it('creates multiple Jira tickets and lets each be marked Done', () => {
     renderAt('/retailers/adv-1')
+    const create = screen.getByRole('button', { name: /create jira ticket/i })
 
-    // Create the ticket → stage derives to Working, ref link shown, create button gone
-    fireEvent.click(screen.getByRole('button', { name: /create jira ticket/i }))
-    expect(screen.getByTestId('active-stage')).toHaveTextContent('Working')
-    const ref = screen.getByText(/MIG-\d+/)
-    expect(ref.closest('a')?.getAttribute('href')).toMatch(/\/browse\/MIG-\d+$/)
-    expect(screen.queryByRole('button', { name: /create jira ticket/i })).not.toBeInTheDocument()
+    fireEvent.click(create)
+    fireEvent.click(create)
+    // two ticket refs, both In Progress
+    const refs = screen.getAllByText(/MIG-\d+/)
+    expect(refs).toHaveLength(2)
+    expect(refs[0].closest('a')?.getAttribute('href')).toMatch(/\/browse\/MIG-\d+$/)
+    expect(screen.getAllByText('In Progress')).toHaveLength(2)
 
-    // Mark the ticket Done → stage derives to Resolved
-    fireEvent.click(screen.getByRole('button', { name: /mark ticket done/i }))
-    expect(screen.getByTestId('active-stage')).toHaveTextContent('Resolved')
-    expect(screen.queryByRole('button', { name: /mark ticket done/i })).not.toBeInTheDocument()
+    // mark the first one Done → one Done, one In Progress
+    fireEvent.click(screen.getAllByRole('button', { name: /mark done/i })[0])
+    expect(screen.getByText('Done')).toBeInTheDocument()
+    expect(screen.getAllByText('In Progress')).toHaveLength(1)
   })
 })

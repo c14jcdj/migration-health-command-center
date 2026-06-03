@@ -4,7 +4,6 @@ import { useWorkflow } from '../app/workflow'
 import { formatDate, daysSince } from '../app/dates'
 import type { HealthStatus } from '../domain/types'
 import { AccountDrilldown } from './AccountDrilldown'
-import { WorkflowStages } from './WorkflowControl'
 
 const fmtMoney = (n: number) => `$${Math.round(n).toLocaleString()}`
 
@@ -18,7 +17,7 @@ const STATUS_BADGE: Record<HealthStatus, string> = {
 export function RetailerPage() {
   const { id } = useParams()
   const { assessments } = useDashboard()
-  const { statusFor, ticketFor, createTicket, resolveTicket } = useWorkflow()
+  const { ticketsFor, createTicket, resolveTicket } = useWorkflow()
   const a = assessments.find((x) => x.advertiser.id === id)
 
   if (!a) {
@@ -35,8 +34,8 @@ export function RetailerPage() {
   const migratedPartners = a.facts.partners.filter((p) => p.migrated).length
   const migratedOn = formatDate(a.advertiser.goLiveDate)
   const migratedDaysAgo = daysSince(a.advertiser.goLiveDate)
-  const ticket = ticketFor(a.advertiser.id)
-  const stage = statusFor(a.advertiser.id)
+  const tickets = ticketsFor(a.advertiser.id)
+  const tag = a.advertiser.name.toLowerCase().replace(/\s+/g, '-')
 
   const metrics: { label: string; value: string; danger?: boolean }[] = [
     { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
@@ -67,10 +66,12 @@ export function RetailerPage() {
       </div>
 
       {a.health.status !== 'healthy' && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-3">
-          <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remediation</span>
-          <WorkflowStages status={stage} />
-          {!ticket && (
+        <div className="mt-4 rounded-lg border border-slate-200 bg-white p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remediation</span>
+              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-500">#{tag}</span>
+            </div>
             <button
               type="button"
               onClick={() => createTicket(a.advertiser.id)}
@@ -78,26 +79,43 @@ export function RetailerPage() {
             >
               Create Jira ticket
             </button>
-          )}
-          {ticket && (
-            <a
-              href={`https://rakuten.atlassian.net/browse/${ticket.id}`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-xs font-medium text-brand hover:bg-slate-50"
-            >
-              Tracked in Jira · {ticket.id} · {ticket.status === 'done' ? 'Done' : 'In Progress'}
-            </a>
-          )}
-          {ticket && ticket.status === 'in_progress' && (
-            <button
-              type="button"
-              onClick={() => resolveTicket(a.advertiser.id)}
-              className="cursor-pointer rounded border border-slate-300 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Mark ticket Done
-            </button>
-          )}
+          </div>
+
+          <ul className="mt-3 divide-y divide-slate-100">
+            {tickets.length === 0 && (
+              <li className="py-2 text-sm text-slate-400">No Jira tickets yet.</li>
+            )}
+            {tickets.map((t) => (
+              <li key={t.id} className="flex items-center justify-between py-2">
+                <a
+                  href={`https://rakuten.atlassian.net/browse/${t.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm font-medium text-brand hover:underline"
+                >
+                  {t.id}
+                </a>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                      t.status === 'done' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {t.status === 'done' ? 'Done' : 'In Progress'}
+                  </span>
+                  {t.status === 'in_progress' && (
+                    <button
+                      type="button"
+                      onClick={() => resolveTicket(a.advertiser.id, t.id)}
+                      className="cursor-pointer rounded border border-slate-300 px-2 py-0.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Mark Done
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

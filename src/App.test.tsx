@@ -59,19 +59,18 @@ describe('App auth gate', () => {
     expect(filtered.every((t) => Number(t.getAttribute('data-score')) < 85)).toBe(true)
   })
 
-  it('drives remediation from the Jira ticket: New → Working → Resolved', () => {
+  it('creates and resolves Jira tickets from a retailer page', () => {
     render(<App />)
     signIn(DEMO_EMAIL, DEMO_PASSWORD)
     // narrow to non-healthy, open the first at-risk retailer
     fireEvent.click(screen.getByRole('button', { name: /needs attention/i }))
     fireEvent.click(screen.getAllByTestId('account-tile')[0])
-    // starts New (no ticket)
-    expect(screen.getByTestId('active-stage')).toHaveTextContent('New')
-    // create ticket → Working
+    // create a ticket → it appears In Progress in the list
     fireEvent.click(screen.getByRole('button', { name: /create jira ticket/i }))
-    expect(screen.getByTestId('active-stage')).toHaveTextContent('Working')
-    // mark done → Resolved
-    fireEvent.click(screen.getByRole('button', { name: /mark ticket done/i }))
-    expect(screen.getByTestId('active-stage')).toHaveTextContent('Resolved')
+    expect(screen.getByText(/MIG-\d+/)).toBeInTheDocument()
+    expect(screen.getByText('In Progress')).toBeInTheDocument()
+    // mark it Done
+    fireEvent.click(screen.getByRole('button', { name: /mark done/i }))
+    expect(screen.getByText('Done')).toBeInTheDocument()
   })
 })
