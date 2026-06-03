@@ -27,7 +27,12 @@ export function KpiStrip({
     { key: 'healthy', label: 'Healthy', value: String(healthy), tone: 'text-emerald-600' },
     { key: 'attention', label: 'Needs attention', value: String(needsAttention), tone: 'text-orange-600' },
     { key: 'working', label: 'Being worked', value: String(beingWorked), tone: 'text-brand' },
-    { key: 'at-risk', label: 'Total revenue at risk', value: fmtMoney(revenueAtRisk), tone: 'text-red-600' },
+    {
+      key: 'at-risk',
+      label: 'Total revenue at risk',
+      value: fmtMoney(revenueAtRisk),
+      tone: revenueAtRisk > 0 ? 'text-red-600' : 'text-slate-900',
+    },
   ]
 
   return (

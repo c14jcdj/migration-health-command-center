@@ -41,7 +41,9 @@ export function AtRiskQueue() {
                   <span className="ml-2"><WorkflowBadge status={status} /></span>
                   <div className="text-xs text-slate-500">{a.diagnosis.rootCause?.detail ?? ''}</div>
                 </span>
-                <span className="font-semibold text-red-600">{fmt(a.health.dollarsAtRisk)}</span>
+                <span className={`font-semibold ${a.health.dollarsAtRisk > 0 ? 'text-red-600' : 'text-slate-900'}`}>
+                  {fmt(a.health.dollarsAtRisk)}
+                </span>
               </Link>
             </li>
           )

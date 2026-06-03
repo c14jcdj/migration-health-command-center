@@ -39,7 +39,7 @@ export function RetailerPage() {
   const metrics: { label: string; value: string; danger?: boolean }[] = [
     { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
     { label: 'Health score', value: `${a.health.score} / 100` },
-    { label: 'Revenue at risk', value: fmtMoney(a.health.dollarsAtRisk), danger: true },
+    { label: 'Revenue at risk', value: fmtMoney(a.health.dollarsAtRisk), danger: a.health.dollarsAtRisk > 0 },
     { label: 'Migration', value: `${a.advertiser.migrationStatus} · day +${dayIntoMigration}` },
     { label: 'Partners migrated', value: `${migratedPartners} / ${a.facts.partners.length}` },
     { label: 'Catalog items live', value: a.facts.catalogItemCountPost.toLocaleString() },
