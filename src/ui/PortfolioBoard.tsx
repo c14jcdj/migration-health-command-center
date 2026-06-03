@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import { useWorkflow } from '../app/workflow'
+import { formatDate } from '../app/dates'
 import type { HealthStatus } from '../domain/types'
 
 export type PortfolioFilter = 'all' | 'healthy' | 'attention' | 'at-risk' | 'working'
@@ -110,6 +111,7 @@ export function PortfolioBoard({ filter = 'all' }: { filter?: PortfolioFilter })
                   <span className="text-slate-400">No revenue at risk</span>
                 )}
               </div>
+              <div className="mt-1 text-xs text-slate-400">Migrated {formatDate(a.advertiser.goLiveDate)}</div>
             </Link>
           ))}
         </div>
