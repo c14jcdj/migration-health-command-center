@@ -33,7 +33,7 @@ describe('RetailerPage', () => {
     expect(screen.getByText(/Revenue at risk/i)).toBeInTheDocument()
     expect(screen.getByText(/Account manager/i)).toBeInTheDocument()
     // migration metric shows an actual calendar date
-    expect(screen.getByText(/Migrated/i)).toBeInTheDocument()
+    expect(screen.getByText('Migrated')).toBeInTheDocument()
     expect(screen.getByText(/\b2026\b/)).toBeInTheDocument()
   })
 
