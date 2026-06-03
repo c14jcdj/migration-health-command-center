@@ -41,4 +41,11 @@ describe('generateAccount', () => {
     const acct = generateAccount(0, 'healthy', 7)
     expect(acct.advertiser.amEmail).toMatch(/^[a-z]\.[a-z]+@rakuten\.com$/)
   })
+
+  it('staggers a real cutover date per retailer (YYYY-MM-DD, varies by index)', () => {
+    const a0 = generateAccount(0, 'healthy', 7).advertiser.goLiveDate
+    const a1 = generateAccount(1, 'healthy', 7).advertiser.goLiveDate
+    expect(a0).toMatch(/^2026-\d{2}-\d{2}$/)
+    expect(a0).not.toEqual(a1)
+  })
 })

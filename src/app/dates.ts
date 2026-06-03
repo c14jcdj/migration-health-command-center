@@ -1,21 +1,19 @@
-import { DEFAULT_GO_LIVE_DAY } from '../domain/types'
+// The app's "current date" — the fully-migrated view is presented as of this day.
+const TODAY = new Date('2026-06-02T00:00:00Z')
 
-// Timeline day index DEFAULT_GO_LIVE_DAY (the cutover) corresponds to this real-world
-// go-live date — chosen so the fully-migrated view (~day +27) lands in early June 2026,
-// just after the April 2026 alliance announcement.
-const CUTOVER_DATE = new Date('2026-05-06T00:00:00Z')
-
-export function dateForDay(day: number): Date {
-  const d = new Date(CUTOVER_DATE)
-  d.setUTCDate(d.getUTCDate() + (day - DEFAULT_GO_LIVE_DAY))
-  return d
+function parse(iso: string): Date {
+  return new Date(iso + 'T00:00:00Z')
 }
 
-export function formatDate(d: Date): string {
-  return d.toLocaleDateString('en-US', {
+export function formatDate(iso: string): string {
+  return parse(iso).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
   })
+}
+
+export function daysSince(iso: string): number {
+  return Math.round((TODAY.getTime() - parse(iso).getTime()) / 86400000)
 }

@@ -8,7 +8,8 @@ export interface Advertiser {
   amEmail: string
   contractValue: number // annual $, used for $-at-risk
   migrationStatus: MigrationStatus
-  goLiveDay: number // timeline day index when cutover happens
+  goLiveDay: number // timeline day index when cutover happens (engine baseline split)
+  goLiveDate: string // real-world cutover date (YYYY-MM-DD), staggered per retailer
 }
 
 export interface Partner {

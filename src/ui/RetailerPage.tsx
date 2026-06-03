@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useDashboard } from '../app/store'
 import { useWorkflow } from '../app/workflow'
-import { dateForDay, formatDate } from '../app/dates'
+import { formatDate, daysSince } from '../app/dates'
 import type { HealthStatus } from '../domain/types'
 import { AccountDrilldown } from './AccountDrilldown'
 import { WorkflowStages } from './WorkflowControl'
@@ -17,7 +17,7 @@ const STATUS_BADGE: Record<HealthStatus, string> = {
 
 export function RetailerPage() {
   const { id } = useParams()
-  const { assessments, currentDay } = useDashboard()
+  const { assessments } = useDashboard()
   const { statusFor, ticketFor, createTicket, resolveTicket } = useWorkflow()
   const a = assessments.find((x) => x.advertiser.id === id)
 
@@ -33,8 +33,8 @@ export function RetailerPage() {
   }
 
   const migratedPartners = a.facts.partners.filter((p) => p.migrated).length
-  const dayIntoMigration = Math.max(0, currentDay - a.advertiser.goLiveDay)
-  const goLiveDate = formatDate(dateForDay(a.advertiser.goLiveDay))
+  const migratedOn = formatDate(a.advertiser.goLiveDate)
+  const migratedDaysAgo = daysSince(a.advertiser.goLiveDate)
   const ticket = ticketFor(a.advertiser.id)
   const stage = statusFor(a.advertiser.id)
 
@@ -42,7 +42,7 @@ export function RetailerPage() {
     { label: 'Annual contract value', value: fmtMoney(a.advertiser.contractValue) },
     { label: 'Health score', value: `${a.health.score} / 100` },
     { label: 'Revenue at risk', value: fmtMoney(a.health.dollarsAtRisk), danger: a.health.dollarsAtRisk > 0 },
-    { label: 'Migrated', value: `${goLiveDate} · day +${dayIntoMigration}` },
+    { label: 'Migrated', value: `${migratedOn} · ${migratedDaysAgo} days ago` },
     { label: 'Partners migrated', value: `${migratedPartners} / ${a.facts.partners.length}` },
     { label: 'Catalog items live', value: a.facts.catalogItemCountPost.toLocaleString() },
   ]

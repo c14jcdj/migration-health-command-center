@@ -93,6 +93,13 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
   const amOwner = ['A. Rivera', 'B. Chen', 'C. Okafor', 'D. Patel'][index % 4]
   const amEmail = amOwner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@rakuten.com'
 
+  // Stagger the real-world cutover date per retailer across a ~3-week window around
+  // 2026-05-06. Derived from index (not rng) so the synthetic sales stream is unchanged.
+  const cutoverOffsetDays = ((index * 13) % 21) - 10
+  const goLiveDate = new Date(Date.UTC(2026, 4, 6) + cutoverOffsetDays * 86400000)
+    .toISOString()
+    .slice(0, 10)
+
   const advertiser: Advertiser = {
     id,
     name: `${NAMES[index % NAMES.length]} ${Math.floor(index / NAMES.length) + 1}`,
@@ -101,6 +108,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     contractValue,
     migrationStatus: 'live',
     goLiveDay: PRE_DAYS,
+    goLiveDate,
   }
 
   const noise = () => 0.9 + rng() * 0.2
