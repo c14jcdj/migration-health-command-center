@@ -12,7 +12,7 @@ export function AccountDrilldown({ assessment }: { assessment: AccountAssessment
   return (
     <div className="space-y-4 p-4">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-        Daily sales — before vs. after cutover
+        Daily sales (GMV) — before vs. after cutover
       </h2>
 
       <div className="h-64 w-full">
@@ -23,7 +23,7 @@ export function AccountDrilldown({ assessment }: { assessment: AccountAssessment
             <Tooltip />
             <Legend />
             <ReferenceLine x={assessment.advertiser.goLiveDay} stroke="#dc2626" label="cutover" />
-            <Line type="monotone" dataKey="sales" stroke="#8529cd" dot={false} name="Daily sales" />
+            <Line type="monotone" dataKey="sales" stroke="#8529cd" dot={false} name="Daily sales (GMV)" />
           </LineChart>
         </ResponsiveContainer>
       </div>
