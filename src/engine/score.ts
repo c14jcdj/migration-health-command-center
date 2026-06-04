@@ -1,25 +1,21 @@
 import type {
-  Advertiser, AccountFacts, PerformancePoint, Signal, SignalKind, Diagnosis, HealthStatus, HealthScore, AccountAssessment,
+  Signal, SignalKind, HealthStatus, Diagnosis, AccountBundle, AccountAssessment,
 } from '../domain/types'
-import { computeSignals } from './signals'
-import { recommendFor } from './recommend'
+import { computeAccountSignals } from './signals'
 
-export const WEIGHTS: Record<Signal['kind'], number> = {
-  revenue: 65,
-  conversionRate: 25,
-  trackingIntegrity: 15,
-  partnerParticipation: 10,
-  financialParity: 30,
-  catalogStatus: 5,
-  traffic: 10,
+export const WEIGHTS: Record<SignalKind, number> = {
+  connectionHealth: 40,
+  dataFreshness: 30,
+  ingestionDegradation: 45,
+  engagementAnomalies: 20,
+  apiQuota: 25,
+  platformIssues: 15,
+  dataQuality: 15,
 }
 
 export function scoreFromSignals(signals: Signal[]): { score: number; status: HealthStatus } {
   let penalty = 0
-  for (const s of signals) {
-    if (s.isArtifact) continue
-    penalty += s.severity * WEIGHTS[s.kind]
-  }
+  for (const s of signals) penalty += s.severity * WEIGHTS[s.kind]
   const score = Math.max(0, Math.round(100 - penalty))
   return { score, status: statusFromScore(score) }
 }
@@ -31,39 +27,17 @@ export function statusFromScore(score: number): HealthStatus {
   return 'critical'
 }
 
-// Generic symptoms vs specific causes. When a specific cause is clearly present,
-// it should be the headline root cause (so the playbook shows the specific action),
-// not the downstream revenue/conversion symptom it produced.
-const SYMPTOM_KINDS: SignalKind[] = ['revenue', 'conversionRate', 'traffic']
-
-function rootCause(signals: Signal[]): Signal | null {
-  const real = signals.filter((s) => !s.isArtifact && s.severity > 0.1)
+export function rootCause(signals: Signal[]): Signal | null {
+  const real = signals.filter((s) => s.severity > 0.1)
   if (real.length === 0) return null
-  const causes = real.filter((s) => !SYMPTOM_KINDS.includes(s.kind))
-  const pool = causes.some((s) => s.severity > 0.4) ? causes : real
-  return pool.reduce((a, b) => (b.severity > a.severity ? b : a))
+  return real.reduce((a, b) => (b.severity > a.severity ? b : a))
 }
 
-export function assess(
-  advertiser: Advertiser,
-  facts: AccountFacts,
-  timeline: PerformancePoint[],
-): AccountAssessment {
-  const signals = computeSignals(advertiser, facts, timeline)
+export function assessAccount(bundle: AccountBundle): AccountAssessment {
+  const signals = computeAccountSignals(
+    bundle.account, bundle.connections, bundle.posts, bundle.cursors, bundle.quota,
+  )
   const { score, status } = scoreFromSignals(signals)
   const diagnosis: Diagnosis = { signals, rootCause: rootCause(signals) }
-  const health: HealthScore = {
-    advertiserId: advertiser.id,
-    score,
-    status,
-    dollarsAtRisk: Math.round((advertiser.contractValue * (100 - score)) / 100),
-  }
-  return {
-    advertiser,
-    facts,
-    timeline,
-    diagnosis,
-    health,
-    recommendation: diagnosis.rootCause ? recommendFor(diagnosis.rootCause) : null,
-  }
+  return { ...bundle, diagnosis, health: { score, status } }
 }

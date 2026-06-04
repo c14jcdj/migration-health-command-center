@@ -1,50 +1,58 @@
 import { describe, it, expect } from 'vitest'
-import { scoreFromSignals, statusFromScore, assess } from './score'
-import type { Signal } from '../domain/types'
-import { reconcile } from '../adapters/reconcile'
-import { generateAccount } from '../sim/generator'
+import { scoreFromSignals, statusFromScore, rootCause, assessAccount, WEIGHTS } from './score'
+import type { Signal, AccountBundle } from '../domain/types'
+import { isoDaysAgo, isoDaysFromNow } from '../app/dates'
 
-function sig(kind: Signal['kind'], severity: number, isArtifact = false): Signal {
-  return { kind, severity, detail: '', isArtifact }
-}
-
-describe('scoring', () => {
-  it('returns 100 and healthy when all signals are clean', () => {
-    const signals = (['revenue', 'conversionRate', 'traffic', 'partnerParticipation', 'trackingIntegrity', 'financialParity', 'catalogStatus'] as const).map((k) => sig(k, 0))
-    const { score, status } = scoreFromSignals(signals)
-    expect(score).toBe(100)
-    expect(status).toBe('healthy')
-  })
-
-  it('drives score down and status to critical for a severe revenue loss', () => {
-    const signals = [sig('revenue', 1)]
-    const { score, status } = scoreFromSignals(signals)
-    expect(score).toBeLessThan(65)
-    expect(status).toBe('critical')
-  })
-
-  it('ignores artifact signals when scoring', () => {
-    const real = scoreFromSignals([sig('conversionRate', 1, true)])
-    expect(real.score).toBe(100)
-  })
-
-  it('maps scores to status tiers', () => {
+describe('statusFromScore', () => {
+  it('buckets scores into the four statuses', () => {
     expect(statusFromScore(90)).toBe('healthy')
     expect(statusFromScore(70)).toBe('watch')
     expect(statusFromScore(50)).toBe('at-risk')
-    expect(statusFromScore(30)).toBe('critical')
+    expect(statusFromScore(20)).toBe('critical')
   })
+})
 
-  it('prefers a specific cause over the generic revenue symptom (tracking gap)', () => {
-    const acct = generateAccount(0, 'tracking-gap', 3)
-    const a = assess(acct.advertiser, acct.facts, reconcile(acct, 55))
-    expect(a.diagnosis.rootCause?.kind).toBe('trackingIntegrity')
+describe('scoreFromSignals', () => {
+  it('is 100 when every signal is clean', () => {
+    const signals: Signal[] = Object.keys(WEIGHTS).map((kind) => ({
+      kind: kind as Signal['kind'], severity: 0, detail: '',
+    }))
+    expect(scoreFromSignals(signals).score).toBe(100)
   })
+  it('subtracts weighted severity', () => {
+    const signals: Signal[] = [{ kind: 'ingestionDegradation', severity: 1, detail: '' }]
+    expect(scoreFromSignals(signals).score).toBe(100 - WEIGHTS.ingestionDegradation)
+  })
+})
 
-  it('surfaces a commission mismatch as non-healthy', () => {
-    const acct = generateAccount(0, 'commission-mismatch', 3)
-    const a = assess(acct.advertiser, acct.facts, reconcile(acct, 55))
-    expect(a.health.status).not.toBe('healthy')
-    expect(a.diagnosis.rootCause?.kind).toBe('financialParity')
+describe('rootCause', () => {
+  it('picks the highest-severity signal above the floor', () => {
+    const signals: Signal[] = [
+      { kind: 'dataQuality', severity: 0.2, detail: 'a' },
+      { kind: 'connectionHealth', severity: 0.7, detail: 'b' },
+    ]
+    expect(rootCause(signals)?.kind).toBe('connectionHealth')
+  })
+  it('returns null when nothing is above the floor', () => {
+    expect(rootCause([{ kind: 'dataQuality', severity: 0.05, detail: '' }])).toBeNull()
+  })
+})
+
+describe('assessAccount', () => {
+  it('produces a health score and diagnosis for a bundle', () => {
+    const bundle: AccountBundle = {
+      account: { id: 'a1', handle: '@a', displayName: 'A', owner: 'X', ownerEmail: 'x@rakuten.com', connected: true, followers: 1000 },
+      connections: [{
+        id: 'c1', accountId: 'a1', channel: 'TIKTOK', active: true, invalid: false, connected: true,
+        tokenExpiresAt: isoDaysFromNow(45), lastConnectionSyncedAt: isoDaysAgo(0), serviceErrorCode: null,
+        refreshFailures: 0, refreshAttempts: 10,
+      }],
+      posts: [],
+      cursors: [],
+      quota: [],
+    }
+    const a = assessAccount(bundle)
+    expect(a.health.score).toBeGreaterThan(80)
+    expect(a.diagnosis.signals).toHaveLength(7)
   })
 })
