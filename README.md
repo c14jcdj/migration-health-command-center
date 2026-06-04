@@ -1,42 +1,39 @@
-# Migration Health Command Center
+# Social Data Health Command Center
 
-An early-warning system that protects revenue during the **Rakuten Advertising × impact.com platform migration**.
+An early-warning monitoring tool for the **Rakuten Advertising social data pipeline**.
 
 > **Demo project · synthetic data.** Everything here runs on deterministic, generated data — no real customer or platform data is used or required.
 
 ## Why this exists
 
-In April 2026 Rakuten Advertising selected impact.com as its exclusive technology platform, and Rakuten's affiliate advertiser accounts are migrating onto impact.com's rails. Rakuten keeps what the alliance leaves it to own: **client-facing account management and managed services**.
+Rakuten Advertising ingests social data from creator accounts across Instagram, TikTok, Facebook, and YouTube. When the pipeline degrades — connections expire, post ingestion falls silent, API quotas fill up, engagement analytics go missing — the first sign is often a delayed or missing deliverable discovered after the fact.
 
-The biggest threat to that book of business during the migration is **silent churn**. At each cutover, tracking can break, a top publisher can fail to migrate, a product feed can fail to import, or commission rules can land wrong — and the first anyone usually hears of it is an angry client call, by which point the revenue (and often the account) is already leaving.
+This tool gives the data-ops team an always-on health view over every creator account and every platform. It diagnoses problems across seven signal categories, surfaces accounts and networks that need attention **before the issue reaches the client**, and ranks them worst-first so the team works the biggest exposure first.
 
-This tool watches every migrating account, compares performance **before vs. after cutover** on an apples-to-apples basis, and surfaces accounts that are silently degrading **before the client notices** — as a ranked, dollar-valued at-risk queue with a root-cause diagnosis and a recommended action for the account manager.
-
-It does **not** compete with impact.com's platform. It makes Rakuten's account teams the reason clients stay through the transition.
+It is a **monitoring tool**: no recommendations playbook, no time machine, no dollar or revenue framing.
 
 ## What it does
 
-- **Detects post-cutover degradation** using a same-weekday baseline and sustained-drop detection (not naive day-over-day thresholds).
-- **Diagnoses the root cause** across seven signals: revenue, conversion rate, traffic, partner participation, tracking integrity, financial parity, and catalog status.
-- **Distinguishes real losses from measurement artifacts.** When an apparent dip is explained by an attribution-window change, the tool flags it as *not a real loss* and declines to raise a false alarm — the headline differentiator.
-- **Ranks by dollars at risk** (`contract value × health gap`) so account managers work the biggest exposure first.
-- **Hands the AM a playbook** — a concrete action plus a client-ready talking point for each at-risk account.
-- **Time machine** — advance the migration clock day by day and watch accounts shift from healthy to at-risk in real time.
+- **Creator Accounts view** — per-creator health score across all their connected platform accounts, with a severity-ranked needs-attention queue showing creators whose pipeline data is degrading.
+- **Platform Health view** — per-network health (Instagram, TikTok, Facebook, YouTube) rolling up all creator connections on that network into a single score and signal breakdown.
+- **Seven signal categories** diagnose independent failure modes: Connection Health, Data Freshness, Ingestion Degradation, Engagement Anomalies, API Quota, Platform Issues, and Data Quality.
+- **0–100 health score** computed as `100 − Σ(signal.severity × weight)`, clamped to 0–100, with the silent volume-drop detector grading each account against its own trailing baseline.
+- **Status tiers**: Healthy (85–100), Watch (65–84), At-risk (40–64), Critical (0–39).
 
 ## Architecture
 
 Deliberately layered so the synthetic data source could be swapped for real API clients without touching the detection logic or UI:
 
 ```
-domain/    Canonical types shared by every layer
+domain/    Canonical types (SignalKind, CreatorAccount, ChannelHealth, …) shared by every layer
 sim/       Seeded synthetic data generator (the only thing behind the adapter seam)
-adapters/  Normalize each platform's raw shape -> canonical; reconcile pre/post timelines
-engine/    Baseline, signal diagnosis, health scoring, AM recommendations (pure, fully tested)
-app/       Pipeline orchestration + React state / time machine
-ui/        Portfolio board, at-risk queue, account drill-down, playbook panel, demo controls
+adapters/  Normalize raw platform shape → canonical
+engine/    Volume detector, seven signal calculators, health scoring, channel rollup (pure, fully tested)
+app/       Pipeline orchestration + React state store
+ui/        Creator Accounts view, account drilldown, Platform Health views
 ```
 
-In production, `adapters/rakuten` and `adapters/impact` would wrap the **Rakuten Advanced Reports API** and the **impact.com Brand API** respectively; nothing in `engine/` or `ui/` would change.
+In production, the adapters would wrap the real platform APIs (Instagram Graph API, TikTok for Business API, etc.); nothing in `engine/` or `ui/` would change.
 
 ## Getting started
 
@@ -49,20 +46,12 @@ It opens on a sign-in screen (this is an internal tool). Demo credentials are pr
 
 > The login is a **demo-only presentation gate** — it is not real security. A production version would use server-side SSO/OAuth.
 
-Once in, the board opens fully migrated, so the at-risk accounts and total revenue at risk are visible immediately. Click any retailer card (or an at-risk queue row) to open that **retailer's page** (`/retailers/:id`) — its account-manager contact, key metrics, pre/post chart, signals, and the AM playbook. Use **How it works** in the header to see the methodology.
+Once in, the Creator Accounts board opens with all 48 synthetic accounts scored and ranked. Unhealthy accounts appear in the needs-attention queue. Click any account card to open that account's drilldown page (`/accounts/:id`) — its platform connections, per-signal breakdown, and health history. Click **Platform Health** in the nav to see the per-network view (`/platforms` and `/platforms/:channel`). Use **How it works** in the header to see the full methodology.
 
 ```bash
-npm run test     # full test suite across the engine, adapters, and UI
+npm run test     # full test suite across engine, adapters, and UI
 npm run build    # production build
 ```
-
-## Demo narrative
-
-1. Open on the portfolio board — the headline **total revenue at risk** and the ranked at-risk queue are already populated.
-2. Open a **critical** account (e.g., a top publisher that didn't migrate, or a tracking tag that stopped firing) — see the pre/post revenue cliff, the diagnosed root cause, and the dollars at risk.
-3. Open the **attribution-window** account: its raw numbers dipped, but the tool keeps it **healthy** and labels the dip a measurement artifact — proving it's intelligent, not a naive threshold.
-4. Open **How it works** to show the methodology — the seven signals, the score formula, and how the projections are calculated.
-5. Close on the total revenue at risk, and the accounts saved by catching it early.
 
 ## Tech
 
