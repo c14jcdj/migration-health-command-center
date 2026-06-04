@@ -10,7 +10,7 @@ export const WEIGHTS: Record<SignalKind, number> = {
   engagementAnomalies: 20,
   apiQuota: 25,
   platformIssues: 15,
-  dataQuality: 15,
+  dataQuality: 20,
 }
 
 export function scoreFromSignals(signals: Signal[]): { score: number; status: HealthStatus } {

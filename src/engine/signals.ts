@@ -143,10 +143,12 @@ export function dataQualitySignal(account: CreatorAccount, posts: Post[]): Signa
   const missingMedia = recent.filter((p) => p.expectsMedia && !p.hasMedia).length
   const deleted = recent.filter((p) => p.deleted).length
   const followersNull = account.followers === null
+  const missingFrac = recent.length ? missingMedia / recent.length : 0
+  const deletedFrac = recent.length ? deleted / recent.length : 0
+  // A soft-delete surge is a real integrity problem; let a meaningful fraction
+  // (~30% of recent records) drive this signal to full severity.
   const severity = clamp01(
-    (followersNull ? 0.4 : 0) +
-      (recent.length ? missingMedia / recent.length : 0) * 0.5 +
-      (recent.length ? deleted / recent.length : 0) * 0.5,
+    (followersNull ? 0.4 : 0) + missingFrac * 0.5 + clamp01(deletedFrac / 0.3),
   )
   let detail = 'Data complete'
   if (followersNull) detail = 'Follower count missing'

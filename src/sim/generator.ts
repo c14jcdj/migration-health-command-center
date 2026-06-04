@@ -103,12 +103,15 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
         expects_media: true,
         deleted: false,
       }
+      // A soft-delete surge spans the whole trailing window (not just this week),
+      // so a meaningful fraction of recent records are flagged deleted.
+      if (scenario === 'soft-delete-surge' && k % 2 === 0) {
+        raw.deleted = true
+      }
       if (recent) {
         if (scenario === 'zero-impressions') {
           raw.impressions = 0
           raw.analytics_updated_at = null
-        } else if (scenario === 'soft-delete-surge' && k % 2 === 0) {
-          raw.deleted = true
         } else if (scenario === 'missing-followers' && k % 3 === 0) {
           raw.has_media = false
         }

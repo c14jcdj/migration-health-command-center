@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { generateAccount, generatePortfolio } from './generator'
+import { SCENARIOS } from './scenarios'
 import { assessAccount } from '../engine/score'
 import { daysUntil, daysSince } from '../app/dates'
 
@@ -36,6 +37,13 @@ describe('generateAccount', () => {
   it('gives each account an owner email derived from the owner name', () => {
     const a = generateAccount(0, 'healthy', 7)
     expect(a.account.ownerEmail).toMatch(/@rakuten\.com$/)
+  })
+
+  it('every failure scenario drives the account out of healthy', () => {
+    for (let i = 1; i < SCENARIOS.length; i++) {
+      const a = assessAccount(generateAccount(i, SCENARIOS[i], 7))
+      expect(a.health.status, `${SCENARIOS[i]} should not be healthy`).not.toBe('healthy')
+    }
   })
 })
 
