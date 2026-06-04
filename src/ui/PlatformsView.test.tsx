@@ -1,0 +1,33 @@
+import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { PlatformsView } from './PlatformsView'
+import { PlatformPage } from './PlatformPage'
+import { DashboardProvider } from '../app/store'
+
+describe('PlatformsView', () => {
+  it('renders a tile for each of the four channels', () => {
+    render(
+      <DashboardProvider seed={7} count={20}>
+        <MemoryRouter>
+          <PlatformsView />
+        </MemoryRouter>
+      </DashboardProvider>,
+    )
+    expect(screen.getAllByTestId('platform-tile')).toHaveLength(4)
+    expect(screen.getByText('TIKTOK')).toBeInTheDocument()
+  })
+
+  it('PlatformPage shows a not-found message for an unknown channel', () => {
+    render(
+      <DashboardProvider seed={7} count={20}>
+        <MemoryRouter initialEntries={['/platforms/NOPE']}>
+          <Routes>
+            <Route path="/platforms/:channel" element={<PlatformPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DashboardProvider>,
+    )
+    expect(screen.getByText(/not found/i)).toBeInTheDocument()
+  })
+})
