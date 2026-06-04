@@ -1,5 +1,5 @@
 import { useDashboard } from '../app/store'
-import { hasExpiringToken, isStale } from '../app/pipeline'
+import { hasExpiringToken, isStale, hasVolumeDrop } from '../app/pipeline'
 import type { AccountFilter } from './AccountBoard'
 
 export function AccountKpiStrip({
@@ -11,6 +11,7 @@ export function AccountKpiStrip({
   const attention = total - healthy
   const expiring = accounts.filter(hasExpiringToken).length
   const stale = accounts.filter(isStale).length
+  const volumeDrops = accounts.filter(hasVolumeDrop).length
 
   const kpis: { key: AccountFilter; label: string; value: number; tone: string }[] = [
     { key: 'all', label: 'Creator accounts', value: total, tone: 'text-slate-900' },
@@ -18,10 +19,11 @@ export function AccountKpiStrip({
     { key: 'attention', label: 'Needs attention', value: attention, tone: 'text-orange-600' },
     { key: 'expiring', label: 'Tokens expiring ≤7d', value: expiring, tone: expiring > 0 ? 'text-amber-600' : 'text-slate-900' },
     { key: 'stale', label: 'Stale syncs', value: stale, tone: stale > 0 ? 'text-red-600' : 'text-slate-900' },
+    { key: 'volume-drop', label: 'Silent volume drops', value: volumeDrops, tone: volumeDrops > 0 ? 'text-orange-600' : 'text-slate-900' },
   ]
 
   return (
-    <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">
       {kpis.map((k) => (
         <button
           key={k.key}

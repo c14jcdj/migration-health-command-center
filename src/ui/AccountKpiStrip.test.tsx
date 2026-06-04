@@ -10,9 +10,10 @@ describe('AccountKpiStrip', () => {
         <AccountKpiStrip active="all" onSelect={() => {}} />
       </DashboardProvider>,
     )
-    expect(screen.getAllByTestId('kpi-card')).toHaveLength(5)
+    expect(screen.getAllByTestId('kpi-card')).toHaveLength(6)
     expect(screen.getByText('Creator accounts')).toBeInTheDocument()
     expect(screen.getByText('Tokens expiring ≤7d')).toBeInTheDocument()
+    expect(screen.getByText('Silent volume drops')).toBeInTheDocument()
   })
 
   it('calls onSelect with the card filter', () => {

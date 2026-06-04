@@ -30,4 +30,19 @@ describe('PlatformsView', () => {
     )
     expect(screen.getByText(/not found/i)).toBeInTheDocument()
   })
+
+  it('PlatformPage renders channel detail with a quota trend', () => {
+    render(
+      <DashboardProvider seed={7} count={20}>
+        <MemoryRouter initialEntries={['/platforms/TIKTOK']}>
+          <Routes>
+            <Route path="/platforms/:channel" element={<PlatformPage />} />
+          </Routes>
+        </MemoryRouter>
+      </DashboardProvider>,
+    )
+    expect(screen.getByRole('heading', { name: 'TIKTOK' })).toBeInTheDocument()
+    expect(screen.getByText('Connection validity')).toBeInTheDocument()
+    expect(screen.getByTestId('quota-trend')).toBeInTheDocument()
+  })
 })

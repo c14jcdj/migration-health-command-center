@@ -3,6 +3,7 @@ import { CHANNELS } from '../domain/types'
 import { assessAccount } from '../engine/score'
 import { assessChannel } from '../engine/channel'
 import { daysUntil, daysSince } from './dates'
+import { volumeDrop } from '../engine/volume'
 
 export function assessPortfolio(sim: AccountBundle[]): AccountAssessment[] {
   return sim.map(assessAccount)
@@ -29,4 +30,8 @@ export function hasExpiringToken(a: AccountAssessment): boolean {
 
 export function isStale(a: AccountAssessment): boolean {
   return a.connections.some((c) => daysSince(c.lastConnectionSyncedAt) >= 7)
+}
+
+export function hasVolumeDrop(a: AccountAssessment): boolean {
+  return volumeDrop(a.posts).drop >= 0.4
 }

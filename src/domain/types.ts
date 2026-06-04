@@ -120,6 +120,7 @@ export interface ChannelAssessment {
   refreshFailureRate: number
   errorRate: number // connections with a serviceErrorCode
   quotaUsedPct: number // latest used/limit
+  quotaSeries: { day: string; usedPct: number }[] // trailing per-day usage, oldest→newest
   errorCodes: Record<string, number> // serviceErrorCode -> count
   diagnosis: Diagnosis
   health: HealthScore

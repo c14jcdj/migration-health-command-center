@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
-import { hasExpiringToken, isStale } from '../app/pipeline'
+import { hasExpiringToken, isStale, hasVolumeDrop } from '../app/pipeline'
 import type { HealthStatus, AccountAssessment } from '../domain/types'
 
-export type AccountFilter = 'all' | 'healthy' | 'attention' | 'expiring' | 'stale'
+export type AccountFilter = 'all' | 'healthy' | 'attention' | 'expiring' | 'stale' | 'volume-drop'
 
 export const STATUS_COLOR: Record<HealthStatus, string> = {
   healthy: 'bg-emerald-500',
@@ -25,6 +25,7 @@ function matches(a: AccountAssessment, filter: AccountFilter): boolean {
     case 'attention': return a.health.status !== 'healthy'
     case 'expiring': return hasExpiringToken(a)
     case 'stale': return isStale(a)
+    case 'volume-drop': return hasVolumeDrop(a)
     default: return true
   }
 }

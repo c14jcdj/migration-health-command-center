@@ -28,10 +28,16 @@ export function assessChannel(
   }
 
   const chQuota = allQuota.filter((q) => q.channel === channel)
-  const latest = chQuota.length
-    ? chQuota.reduce((a, b) => (daysSince(b.day) < daysSince(a.day) ? b : a))
-    : null
-  const quotaUsedPct = latest && latest.limit > 0 ? latest.used / latest.limit : 0
+  // Aggregate to one point per day (max usage across accounts on the channel), oldest→newest.
+  const byDay = new Map<string, number>()
+  for (const q of chQuota) {
+    const usedPct = q.limit > 0 ? q.used / q.limit : 0
+    byDay.set(q.day, Math.max(byDay.get(q.day) ?? 0, usedPct))
+  }
+  const quotaSeries = [...byDay.entries()]
+    .sort((a, b) => daysSince(b[0]) - daysSince(a[0]))
+    .map(([day, usedPct]) => ({ day, usedPct }))
+  const quotaUsedPct = quotaSeries.length ? quotaSeries[quotaSeries.length - 1].usedPct : 0
 
   const signals: Signal[] = [
     connectionHealthSignal(conns),
@@ -53,6 +59,7 @@ export function assessChannel(
     refreshFailureRate,
     errorRate,
     quotaUsedPct,
+    quotaSeries,
     errorCodes,
     diagnosis,
     health: { score, status },

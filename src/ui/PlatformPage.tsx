@@ -42,6 +42,21 @@ export function PlatformPage() {
             <div className="flex justify-between"><dt>Refresh failure rate</dt><dd>{pct(c.refreshFailureRate)}</dd></div>
             <div className="flex justify-between"><dt>Quota used</dt><dd>{pct(c.quotaUsedPct)}</dd></div>
           </dl>
+          {c.quotaSeries.length > 0 && (
+            <div className="mt-3">
+              <div className="mb-1 text-xs text-slate-500">Quota usage (trailing {c.quotaSeries.length}d)</div>
+              <div className="flex h-12 items-end gap-0.5" data-testid="quota-trend">
+                {c.quotaSeries.map((q) => (
+                  <div
+                    key={q.day}
+                    title={`${q.day}: ${Math.round(q.usedPct * 100)}%`}
+                    className={`w-2 rounded-sm ${q.usedPct >= 1 ? 'bg-red-500' : q.usedPct >= 0.8 ? 'bg-amber-400' : 'bg-emerald-400'}`}
+                    style={{ height: `${Math.max(4, Math.round(q.usedPct * 48))}px` }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="rounded-xl border border-slate-200 bg-white p-4">
