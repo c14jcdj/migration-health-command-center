@@ -1,161 +1,156 @@
-import type { Advertiser, AccountFacts, Partner } from '../domain/types'
-import { DEFAULT_GO_LIVE_DAY } from '../domain/types'
+import type {
+  AccountBundle, Channel, Connection, Post, DiscoveryCursor, QuotaUsage, CreatorAccount,
+} from '../domain/types'
+import { CHANNELS } from '../domain/types'
+import { isoDaysAgo, isoDaysFromNow } from '../app/dates'
 import { makeRng } from './rng'
+import { normalizeConnection, normalizePost } from '../adapters/normalize'
+import type { RawConnection, RawPost } from '../adapters/normalize'
 import type { ScenarioId } from './scenarios'
 import { SCENARIOS } from './scenarios'
 
-export interface RakutenRawPoint {
-  mid: string
-  date: number
-  clicks: number
-  num_orders: number
-  sale_amount: number
-  commissions: number
-}
-
-export interface ImpactRawPoint {
-  CampaignId: string
-  Day: number
-  Clicks: number
-  Actions: number
-  Amount: number
-  Payout: number
-}
-
-export interface SimulatedAccount {
-  advertiser: Advertiser
-  facts: AccountFacts
-  rakutenRaw: RakutenRawPoint[]
-  impactRaw: ImpactRawPoint[]
-}
-
-const PRE_DAYS = DEFAULT_GO_LIVE_DAY // 28
-const POST_DAYS = 28
-const WEEKDAY_FACTOR = [0.85, 1.0, 1.05, 1.05, 1.1, 1.25, 0.7] // Sun..Sat
-
-const NAMES = [
-  'Northwind', 'Acme', 'Globex', 'Initech', 'Umbra', 'Vertex', 'Lumen',
-  'Cobalt', 'Sterling', 'Meridian', 'Atlas', 'Pinnacle', 'Harbor', 'Kestrel',
+const HANDLES = [
+  'northwind', 'acmecreates', 'globexgo', 'initechlife', 'umbravibes', 'vertexdaily',
+  'lumenstudio', 'cobaltclips', 'sterlingsnap', 'meridianmedia', 'atlasreels', 'pinnaclepov',
+  'harborhour', 'kestrelkit',
 ]
+const OWNERS = ['A. Rivera', 'B. Chen', 'C. Okafor', 'D. Patel']
 
-function makeFacts(id: string, scenario: ScenarioId, rng: () => number): AccountFacts {
-  const partners: Partner[] = [
-    { id: `${id}-p1`, name: 'TopCashback', migrated: scenario !== 'top-publisher-drop', revenueShare: 0.35 },
-    { id: `${id}-p2`, name: 'Honey', migrated: true, revenueShare: 0.25 },
-    { id: `${id}-p3`, name: 'Wirecutter', migrated: true, revenueShare: 0.2 },
-    { id: `${id}-p4`, name: 'RetailMeNot', migrated: true, revenueShare: 0.2 },
-  ]
-  const baseRate = 0.08 + rng() * 0.04
-  return {
-    advertiserId: id,
-    partners,
-    commissionRatePre: baseRate,
-    commissionRatePost: scenario === 'commission-mismatch' ? baseRate * 2 : baseRate,
-    catalogItemCountPre: 1200 + Math.floor(rng() * 800),
-    catalogItemCountPost: scenario === 'feed-not-imported' ? 0 : 1200 + Math.floor(rng() * 800),
-    attributionWindowPreDays: 30,
-    attributionWindowPostDays: scenario === 'attribution-artifact' ? 7 : 30,
-  }
+// Channels this account connects to: 1–3, deterministic from the index.
+function channelsFor(index: number): Channel[] {
+  const n = 1 + (index % 3)
+  const start = index % CHANNELS.length
+  const out: Channel[] = []
+  for (let i = 0; i < n; i++) out.push(CHANNELS[(start + i) % CHANNELS.length])
+  return out
 }
 
-// Returns the multiplier applied to a post-cutover day's ORDERS/SALES for a scenario.
-function postFactor(scenario: ScenarioId, facts: AccountFacts, dayIntoPost: number): number {
-  switch (scenario) {
-    case 'healthy':
-      return 1
-    case 'top-publisher-drop': {
-      const lost = facts.partners.filter((p) => !p.migrated).reduce((s, p) => s + p.revenueShare, 0)
-      return 1 - lost
-    }
-    case 'tracking-gap':
-      return 0.05
-    case 'feed-not-imported':
-      return 0.6
-    case 'attribution-artifact':
-      return 0.82
-    case 'gradual-decay':
-      return Math.max(0.4, 1 - dayIntoPost * 0.02)
-    case 'commission-mismatch':
-      return 0.9
-  }
+function ownerEmail(owner: string): string {
+  return owner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@rakuten.com'
 }
 
-export function generateAccount(index: number, scenario: ScenarioId, seed: number): SimulatedAccount {
-  const id = `adv-${index}`
+export function generateAccount(index: number, scenario: ScenarioId, seed: number): AccountBundle {
+  const id = `acct-${index}`
   const rng = makeRng(seed * 1000 + index)
-  const facts = makeFacts(id, scenario, rng)
+  const owner = OWNERS[index % OWNERS.length]
+  const channels = channelsFor(index)
 
-  const baseClicks = 800 + Math.floor(rng() * 1200)
-  const baseConv = 0.03 + rng() * 0.02
-  const baseAov = 60 + rng() * 90
-  const contractValue = 40000 + Math.floor(rng() * 460000)
-
-  const amOwner = ['A. Rivera', 'B. Chen', 'C. Okafor', 'D. Patel'][index % 4]
-  const amEmail = amOwner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@rakuten.com'
-
-  // Stagger the real-world cutover date per retailer across a ~3-week window around
-  // 2026-05-06. Derived from index (not rng) so the synthetic sales stream is unchanged.
-  const cutoverOffsetDays = ((index * 13) % 21) - 10
-  const goLiveDate = new Date(Date.UTC(2026, 4, 6) + cutoverOffsetDays * 86400000)
-    .toISOString()
-    .slice(0, 10)
-
-  const advertiser: Advertiser = {
+  const account: CreatorAccount = {
     id,
-    name: `${NAMES[index % NAMES.length]} ${Math.floor(index / NAMES.length) + 1}`,
-    amOwner,
-    amEmail,
-    contractValue,
-    migrationStatus: 'live',
-    goLiveDay: PRE_DAYS,
-    goLiveDate,
+    handle: `@${HANDLES[index % HANDLES.length]}${Math.floor(index / HANDLES.length) + 1}`,
+    displayName: HANDLES[index % HANDLES.length].replace(/^\w/, (m) => m.toUpperCase()),
+    owner,
+    ownerEmail: ownerEmail(owner),
+    connected: true,
+    followers: scenario === 'missing-followers' ? null : 1000 + Math.floor(rng() * 900000),
   }
 
-  const noise = () => 0.9 + rng() * 0.2
+  // --- Connections (one per channel) ---
+  const connections: Connection[] = channels.map((channel, ci) => {
+    const cid = `${id}-${channel.toLowerCase()}`
+    const raw: RawConnection = {
+      id: cid,
+      account_id: id,
+      channel,
+      active: true,
+      invalid: false,
+      connected: true,
+      token_expires_at: isoDaysFromNow(20 + Math.floor(rng() * 50)),
+      last_synced_at: isoDaysAgo(Math.floor(rng() * 2)),
+      service_error_code: null,
+      refresh_failures: 0,
+      refresh_attempts: 8 + Math.floor(rng() * 6),
+    }
+    // Apply the scenario to the FIRST connection only.
+    if (ci === 0) {
+      if (scenario === 'token-expired') {
+        raw.token_expires_at = isoDaysAgo(2)
+        raw.invalid = true
+        raw.active = false
+      } else if (scenario === 'stale-sync') {
+        raw.last_synced_at = isoDaysAgo(9)
+      } else if (scenario === 'platform-errors') {
+        raw.service_error_code = 'HTTP_503'
+        raw.refresh_failures = raw.refresh_attempts
+      }
+    }
+    return normalizeConnection(raw)
+  })
 
-  const rakutenRaw: RakutenRawPoint[] = []
-  for (let d = 0; d < PRE_DAYS; d++) {
-    const f = WEEKDAY_FACTOR[d % 7] * noise()
-    const clicks = Math.round(baseClicks * f)
-    const orders = Math.round(clicks * baseConv)
-    const sales = Math.round(orders * baseAov)
-    rakutenRaw.push({
-      mid: id,
-      date: d,
-      clicks,
-      num_orders: orders,
-      sale_amount: sales,
-      commissions: Math.round(sales * facts.commissionRatePre),
-    })
+  const primaryChannel = channels[0]
+
+  // --- Posts (trailing 21 days) ---
+  // baseCadence = posts per week the account normally produces.
+  const baseCadence = 3 + Math.floor(rng() * 18) // 3..20 / week
+  const posts: Post[] = []
+  let pi = 0
+  function emitPostsForWindow(weekIndex: number, count: number) {
+    for (let k = 0; k < count; k++) {
+      const ageDays = weekIndex * 7 + Math.floor(rng() * 7)
+      const channel = channels[Math.floor(rng() * channels.length)]
+      const ingestLagDays = scenario === 'stale-sync' && weekIndex === 0 ? 4 : Math.floor(rng() * 2)
+      const recent = weekIndex === 0
+      const raw: RawPost = {
+        id: `${id}-post-${pi++}`,
+        account_id: id,
+        channel,
+        posted_at: isoDaysAgo(ageDays),
+        ingested_at: isoDaysAgo(Math.max(0, ageDays - ingestLagDays)),
+        analytics_updated_at: isoDaysAgo(Math.max(0, ageDays - ingestLagDays - 1)),
+        impressions: 500 + Math.floor(rng() * 9000),
+        engagement_rate: 0.02 + rng() * 0.05,
+        has_media: true,
+        expects_media: true,
+        deleted: false,
+      }
+      if (recent) {
+        if (scenario === 'zero-impressions') {
+          raw.impressions = 0
+          raw.analytics_updated_at = null
+        } else if (scenario === 'soft-delete-surge' && k % 2 === 0) {
+          raw.deleted = true
+        } else if (scenario === 'missing-followers' && k % 3 === 0) {
+          raw.has_media = false
+        }
+      }
+      posts.push(normalizePost(raw))
+    }
+  }
+  // weeks 2 and 1 (prior) at baseline; week 0 (recent) reduced for the drop scenario.
+  emitPostsForWindow(2, baseCadence)
+  emitPostsForWindow(1, baseCadence)
+  const recentCount = scenario === 'silent-volume-drop' ? 0 : baseCadence
+  emitPostsForWindow(0, recentCount)
+
+  // --- Discovery cursors (one per connection) ---
+  const cursors: DiscoveryCursor[] = connections.map((c, ci) => ({
+    connectionId: c.id,
+    lastRun: scenario === 'stale-sync' && ci === 0 ? isoDaysAgo(9) : isoDaysAgo(Math.floor(rng() * 2)),
+    complete: !(scenario === 'incomplete-cursor' && ci === 0),
+  }))
+
+  // --- Quota (trailing 14 days for each channel the account uses) ---
+  const quota: QuotaUsage[] = []
+  for (const channel of channels) {
+    const limit = 10000
+    for (let d = 13; d >= 0; d--) {
+      let used = Math.floor(limit * (0.3 + rng() * 0.3))
+      if (scenario === 'quota-exhausted' && channel === primaryChannel && d <= 2) {
+        used = limit // exhausted in the last few days
+      }
+      quota.push({ channel, day: isoDaysAgo(d), used, limit })
+    }
   }
 
-  const impactRaw: ImpactRawPoint[] = []
-  for (let i = 0; i < POST_DAYS; i++) {
-    const d = PRE_DAYS + i
-    const f = WEEKDAY_FACTOR[d % 7] * noise()
-    const clicks = Math.round(baseClicks * f)
-    const factor = postFactor(scenario, facts, i)
-    const orders = Math.round(clicks * baseConv * factor)
-    const sales = Math.round(orders * baseAov)
-    impactRaw.push({
-      CampaignId: id,
-      Day: d,
-      Clicks: clicks,
-      Actions: orders,
-      Amount: sales,
-      Payout: Math.round(sales * facts.commissionRatePost),
-    })
-  }
-
-  return { advertiser, facts, rakutenRaw, impactRaw }
+  return { account, connections, posts, cursors, quota }
 }
 
-export function generatePortfolio(count: number, seed: number): SimulatedAccount[] {
-  const out: SimulatedAccount[] = []
+export function generatePortfolio(count: number, seed: number): AccountBundle[] {
+  const out: AccountBundle[] = []
   for (let i = 0; i < count; i++) {
-    // Deterministically spread scenarios across the portfolio; keep ~40% healthy.
+    // ~60% healthy; the rest cycle through the nine failure modes deterministically.
     const scenario: ScenarioId =
-      i % 5 === 1 ? SCENARIOS[(i % (SCENARIOS.length - 1)) + 1].id : 'healthy'
+      i % 5 < 2 ? SCENARIOS[1 + (i % (SCENARIOS.length - 1))] : 'healthy'
     out.push(generateAccount(i, scenario, seed))
   }
   return out
