@@ -1,38 +1,18 @@
 import { useEffect } from 'react'
 import type { SignalKind } from '../domain/types'
+import { SIGNAL_LABEL } from '../domain/types'
 import { WEIGHTS } from '../engine/score'
 
-// Presentation copy for each signal. The weights themselves come from the engine
-// (WEIGHTS) so this panel can never drift out of sync with how scoring actually works.
-const SIGNAL_INFO: Record<SignalKind, { label: string; detects: string }> = {
-  revenue: {
-    label: 'Revenue',
-    detects: 'Sales fell below the same-weekday pre-migration baseline for 3+ consecutive days (sustained, not single-day noise).',
-  },
-  financialParity: {
-    label: 'Financial parity',
-    detects: 'The post-migration commission rate no longer matches the contracted (pre-migration) rate.',
-  },
-  conversionRate: {
-    label: 'Conversion rate',
-    detects: 'Orders-per-click dropped after cutover.',
-  },
-  trackingIntegrity: {
-    label: 'Tracking integrity',
-    detects: 'Clicks are still flowing but conversions flatlined — the tracking tag likely stopped firing.',
-  },
-  partnerParticipation: {
-    label: 'Partner participation',
-    detects: 'A share of revenue belongs to top partners that did not migrate to the new platform.',
-  },
-  traffic: {
-    label: 'Traffic',
-    detects: 'Click volume dropped versus the pre-migration baseline.',
-  },
-  catalogStatus: {
-    label: 'Catalog status',
-    detects: 'The product feed did not import (0 items live), so partners cannot promote the catalog.',
-  },
+// Presentation copy for each signal. Weights come from the engine (WEIGHTS) so this
+// panel can never drift out of sync with how scoring actually works.
+const SIGNAL_DETECTS: Record<SignalKind, string> = {
+  connectionHealth: 'Invalid/inactive connections, tokens expired or expiring within 7 days, token-refresh failures, and service error codes.',
+  dataFreshness: 'Time since last sync, gap between post time and ingestion, analytics lag, and stale discovery cursors.',
+  ingestionDegradation: "Silent post-volume drops vs the account's own trailing baseline, incomplete discovery cursors, and connected accounts with no recent posts.",
+  engagementAnomalies: 'Sudden engagement-rate drops, recent posts with 0 impressions, and posts missing analytics.',
+  apiQuota: 'Daily quota consumption trending toward — or hitting — the limit, causing ingestion gaps.',
+  platformIssues: 'Error rate and connection validity by network (Instagram, TikTok, Facebook, YouTube).',
+  dataQuality: 'Null follower counts, posts missing expected media, and rising soft-deleted records.',
 }
 
 const TIERS: { label: string; range: string; color: string }[] = [
@@ -55,13 +35,10 @@ export function MethodologyModal({ open, onClose }: { open: boolean; onClose: ()
   if (!open) return null
 
   // Sort signals by weight, descending, so the most impactful appear first.
-  const signals = (Object.keys(SIGNAL_INFO) as SignalKind[]).sort((a, b) => WEIGHTS[b] - WEIGHTS[a])
+  const signals = (Object.keys(SIGNAL_DETECTS) as SignalKind[]).sort((a, b) => WEIGHTS[b] - WEIGHTS[a])
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -83,9 +60,10 @@ export function MethodologyModal({ open, onClose }: { open: boolean; onClose: ()
         <div className="grow space-y-6 overflow-y-auto p-5 text-sm text-slate-700">
           <section>
             <p>
-              Every migrating account is scored by comparing its performance <strong>before vs. after</strong> it
-              moved onto the new platform. Each of seven signals is diagnosed independently, and the signals roll up
-              into one explainable health score and a dollar-at-risk estimate. Nothing here is a black box.
+              An early-warning view over our social data pipeline. Every creator account and every social network is
+              scored by diagnosing <strong>seven signal categories</strong> independently; the signals roll up into one
+              explainable health score. Anything below healthy is ranked worst-first in the needs-attention queue.
+              Nothing here is a black box.
             </p>
           </section>
 
@@ -103,8 +81,8 @@ export function MethodologyModal({ open, onClose }: { open: boolean; onClose: ()
                 <tbody className="divide-y divide-slate-100">
                   {signals.map((kind) => (
                     <tr key={kind}>
-                      <td className="p-2 align-top font-medium text-slate-900">{SIGNAL_INFO[kind].label}</td>
-                      <td className="p-2 align-top">{SIGNAL_INFO[kind].detects}</td>
+                      <td className="p-2 align-top font-medium text-slate-900">{SIGNAL_LABEL[kind]}</td>
+                      <td className="p-2 align-top">{SIGNAL_DETECTS[kind]}</td>
                       <td className="p-2 align-top text-right font-mono">{WEIGHTS[kind]}</td>
                     </tr>
                   ))}
@@ -122,10 +100,10 @@ export function MethodologyModal({ open, onClose }: { open: boolean; onClose: ()
             <pre className="overflow-x-auto rounded bg-slate-900 p-3 text-xs text-slate-100">
 score = 100 − Σ ( signal.severity × weight )
 </pre>
-            <p className="mt-2">
-              The result is clamped to 0–100. <strong>Measurement artifacts are excluded:</strong> when an apparent
-              dip is explained by a change in measurement (e.g., a shortened attribution window) rather than a real
-              loss, that signal contributes <strong>zero</strong> penalty — so the tool does not raise a false alarm.
+            <p className="mt-2 text-xs text-slate-500">
+              The result is clamped to 0–100. The silent volume-drop detector grades each account against its own
+              trailing baseline, so high-cadence creators are caught sensitively while low-cadence creators do not
+              trip false alarms.
             </p>
           </section>
 
@@ -140,21 +118,6 @@ score = 100 − Σ ( signal.severity × weight )
                 </div>
               ))}
             </div>
-          </section>
-
-          <section>
-            <h3 className="mb-2 font-semibold text-slate-900">Revenue at risk (the red numbers)</h3>
-            <p className="mb-2">
-              A triage estimate of how much of an account's annual value is exposed, scaled by how unhealthy it is:
-            </p>
-            <pre className="overflow-x-auto rounded bg-slate-900 p-3 text-xs text-slate-100">
-revenue at risk = contract value × (100 − score) / 100
-</pre>
-            <p className="mt-2 text-xs text-slate-500">
-              A healthy account (score 100) shows $0; a critical account (score 0) shows its full contract value. The
-              portfolio headline is the sum across all accounts. This is a prioritization signal, not a P&amp;L
-              forecast.
-            </p>
           </section>
         </div>
       </div>

@@ -9,13 +9,14 @@ describe('MethodologyModal', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('explains the signals, score, and projection when open', () => {
+  it('explains the signals, score, and methodology when open', () => {
     render(<MethodologyModal open={true} onClose={() => {}} />)
     expect(screen.getByText(/how it works/i)).toBeInTheDocument()
-    expect(screen.getByText(/Tracking integrity/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: /Revenue at risk/i })).toBeInTheDocument()
+    expect(screen.getByText('Ingestion Degradation')).toBeInTheDocument()
+    expect(screen.getByText('Connection Health')).toBeInTheDocument()
+    expect(screen.queryByText(/revenue at risk/i)).toBeNull()
     // weights table reflects the live engine weights (single source of truth)
-    expect(screen.getByText(String(WEIGHTS.revenue))).toBeInTheDocument()
+    expect(screen.getByText(String(WEIGHTS.connectionHealth))).toBeInTheDocument()
   })
 
   it('calls onClose when the close button is clicked', () => {
