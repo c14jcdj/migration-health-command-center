@@ -1,88 +1,127 @@
-export type Platform = 'rakuten' | 'impact'
-export type MigrationStatus = 'not-started' | 'in-progress' | 'live'
+export type Channel = 'INSTAGRAM' | 'TIKTOK' | 'FACEBOOK' | 'YOUTUBE'
+export const CHANNELS: Channel[] = ['INSTAGRAM', 'TIKTOK', 'FACEBOOK', 'YOUTUBE']
 
-export interface Advertiser {
+export interface CreatorAccount {
   id: string
-  name: string
-  amOwner: string
-  amEmail: string
-  contractValue: number // annual $, used for $-at-risk
-  migrationStatus: MigrationStatus
-  goLiveDay: number // timeline day index when cutover happens (engine baseline split)
-  goLiveDate: string // real-world cutover date (YYYY-MM-DD), staggered per retailer
+  handle: string // e.g. '@northwind'
+  displayName: string
+  owner: string // managing analyst
+  ownerEmail: string
+  connected: boolean
+  followers: number | null // null => data-quality gap
 }
 
-export interface Partner {
+export interface Connection {
   id: string
-  name: string
-  migrated: boolean
-  revenueShare: number // 0..1 share of advertiser's pre-migration revenue
+  accountId: string
+  channel: Channel
+  active: boolean
+  invalid: boolean
+  connected: boolean
+  tokenExpiresAt: string // ISO YYYY-MM-DD
+  lastConnectionSyncedAt: string // ISO
+  serviceErrorCode: string | null // null => no platform error
+  refreshFailures: number // recent token-refresh failures
+  refreshAttempts: number // recent token-refresh attempts
 }
 
-export interface AccountFacts {
-  advertiserId: string
-  partners: Partner[]
-  commissionRatePre: number // commission as fraction of sales
-  commissionRatePost: number
-  catalogItemCountPre: number // 0 = feed missing
-  catalogItemCountPost: number
-  attributionWindowPreDays: number
-  attributionWindowPostDays: number
+export interface Post {
+  id: string
+  accountId: string
+  channel: Channel
+  postDate: string // ISO
+  ingestionCreatedAt: string // ISO
+  analyticsUpdated: string | null // ISO, null => analytics missing
+  impressions: number
+  engagementRate: number // 0..1
+  hasMedia: boolean
+  expectsMedia: boolean
+  deleted: boolean // soft delete
 }
 
-export interface PerformancePoint {
-  advertiserId: string
-  day: number
-  platform: Platform
-  clicks: number
-  orders: number
-  sales: number // GMV
-  commission: number
+export interface DiscoveryCursor {
+  connectionId: string
+  lastRun: string // ISO
+  complete: boolean
+}
+
+export interface QuotaUsage {
+  channel: Channel
+  day: string // ISO
+  used: number
+  limit: number
 }
 
 export type SignalKind =
-  | 'revenue'
-  | 'conversionRate'
-  | 'traffic'
-  | 'partnerParticipation'
-  | 'trackingIntegrity'
-  | 'financialParity'
-  | 'catalogStatus'
+  | 'connectionHealth'
+  | 'dataFreshness'
+  | 'ingestionDegradation'
+  | 'engagementAnomalies'
+  | 'apiQuota'
+  | 'platformIssues'
+  | 'dataQuality'
+
+export const SIGNAL_KINDS: SignalKind[] = [
+  'connectionHealth',
+  'dataFreshness',
+  'ingestionDegradation',
+  'engagementAnomalies',
+  'apiQuota',
+  'platformIssues',
+  'dataQuality',
+]
+
+export const SIGNAL_LABEL: Record<SignalKind, string> = {
+  connectionHealth: 'Connection Health',
+  dataFreshness: 'Data Freshness',
+  ingestionDegradation: 'Ingestion Degradation',
+  engagementAnomalies: 'Engagement Anomalies',
+  apiQuota: 'API Quota',
+  platformIssues: 'Platform Issues',
+  dataQuality: 'Data Quality',
+}
 
 export interface Signal {
   kind: SignalKind
   severity: number // 0 (fine) .. 1 (critical)
   detail: string
-  isArtifact: boolean // true => explained by a measurement change, not real loss
 }
 
 export interface Diagnosis {
   signals: Signal[]
-  rootCause: Signal | null // highest-severity non-artifact signal
+  rootCause: Signal | null // highest-severity signal
 }
 
 export type HealthStatus = 'healthy' | 'watch' | 'at-risk' | 'critical'
 
 export interface HealthScore {
-  advertiserId: string
-  score: number // 0..100, 100 = perfectly healthy
+  score: number // 0..100
   status: HealthStatus
-  dollarsAtRisk: number
 }
 
-export interface Recommendation {
-  action: string
-  talkingPoint: string
+// One account plus all the raw data the engine reads to assess it.
+export interface AccountBundle {
+  account: CreatorAccount
+  connections: Connection[]
+  posts: Post[]
+  cursors: DiscoveryCursor[]
+  quota: QuotaUsage[]
 }
 
-export interface AccountAssessment {
-  advertiser: Advertiser
-  facts: AccountFacts
-  timeline: PerformancePoint[] // unified pre + post
+export interface AccountAssessment extends AccountBundle {
   diagnosis: Diagnosis
   health: HealthScore
-  recommendation: Recommendation | null
 }
 
-export const TIMELINE_DAYS = 56 // 28 pre-cutover + 28 post-cutover
-export const DEFAULT_GO_LIVE_DAY = 28
+export interface ChannelAssessment {
+  channel: Channel
+  connectionCount: number
+  validPct: number // active && !invalid
+  refreshFailureRate: number
+  errorRate: number // connections with a serviceErrorCode
+  quotaUsedPct: number // latest used/limit
+  errorCodes: Record<string, number> // serviceErrorCode -> count
+  diagnosis: Diagnosis
+  health: HealthScore
+  accountIds: string[] // unhealthy accounts connected on this channel
+}
