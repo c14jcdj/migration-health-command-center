@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDashboard } from '../app/store'
-import { hasExpiringToken, isStale, hasVolumeDrop } from '../app/pipeline'
+import { hasExpiringToken, isStale, hasVolumeDrop, lastPulledAt } from '../app/pipeline'
+import { formatDate } from '../app/dates'
 import type { HealthStatus, AccountAssessment } from '../domain/types'
 
 export type AccountFilter = 'all' | 'healthy' | 'attention' | 'expiring' | 'stale' | 'volume-drop'
@@ -17,6 +18,11 @@ export const STATUS_LABEL: Record<HealthStatus, string> = {
 }
 export const STATUS_TEXT: Record<HealthStatus, string> = {
   healthy: 'text-emerald-600', watch: 'text-amber-600', 'at-risk': 'text-orange-600', critical: 'text-red-600',
+}
+
+function lastPulledLabel(a: AccountAssessment): string {
+  const iso = lastPulledAt(a)
+  return iso ? formatDate(iso) : '—'
 }
 
 function matches(a: AccountAssessment, filter: AccountFilter): boolean {
@@ -85,6 +91,7 @@ export function AccountBoard({ filter = 'all' }: { filter?: AccountFilter }) {
                 <div className={`h-full rounded-full ${STATUS_COLOR[a.health.status]}`} style={{ width: `${a.health.score}%` }} />
               </div>
               <div className="mt-2 truncate text-xs text-slate-500">{a.diagnosis.rootCause?.detail ?? 'All signals nominal'}</div>
+              <div className="mt-1 text-xs text-slate-400">Last pulled {lastPulledLabel(a)}</div>
             </Link>
           ))}
         </div>

@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { useAccount } from '../app/store'
+import { lastPulledAt } from '../app/pipeline'
 import { SIGNAL_LABEL } from '../domain/types'
 import { formatDate, daysUntil, daysSince } from '../app/dates'
 import { STATUS_COLOR, STATUS_LABEL, STATUS_TEXT } from './AccountBoard'
@@ -18,6 +19,7 @@ export function AccountPage() {
     )
   }
   const recentPosts = [...a.posts].sort((p, q) => daysSince(p.postDate) - daysSince(q.postDate)).slice(0, 12)
+  const lastPulled = lastPulledAt(a)
 
   return (
     <div className="p-4">
@@ -26,7 +28,7 @@ export function AccountPage() {
         <div>
           <h1 className="text-xl font-bold text-slate-900">{a.account.handle}</h1>
           <p className="text-sm text-slate-500">
-            {a.account.displayName} · {a.account.owner} · {a.account.followers === null ? 'followers unknown' : `${a.account.followers.toLocaleString()} followers`}
+            {a.account.displayName} · {a.account.owner} · {a.account.followers === null ? 'followers unknown' : `${a.account.followers.toLocaleString()} followers`} · last pulled {lastPulled ? formatDate(lastPulled) : '—'}
           </p>
         </div>
         <div className="text-right">

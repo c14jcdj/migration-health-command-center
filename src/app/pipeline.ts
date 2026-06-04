@@ -35,3 +35,13 @@ export function isStale(a: AccountAssessment): boolean {
 export function hasVolumeDrop(a: AccountAssessment): boolean {
   return volumeDrop(a.posts).drop >= 0.4
 }
+
+// The most recent time we synced data for this account, across its connections
+// (ISO date). Null when the account has no connections.
+export function lastPulledAt(a: AccountAssessment): string | null {
+  if (a.connections.length === 0) return null
+  return a.connections.reduce(
+    (best, c) => (daysSince(c.lastConnectionSyncedAt) < daysSince(best) ? c.lastConnectionSyncedAt : best),
+    a.connections[0].lastConnectionSyncedAt,
+  )
+}
