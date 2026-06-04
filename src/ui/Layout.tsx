@@ -13,7 +13,7 @@ export function Layout() {
         <Link to="/" className="flex items-center gap-3">
           <img src="/rakuten-advertising-logo.svg" alt="Rakuten Advertising" className="h-6 w-auto" />
           <span className="hidden border-l border-slate-300 pl-3 sm:block">
-            <span className="block text-sm font-bold text-slate-900">Migration Health Command Center</span>
+            <span className="block text-sm font-bold text-slate-900">Social Data Health Command Center</span>
             <span className="block text-xs text-slate-500">impact.com migration · synthetic demo data</span>
           </span>
         </Link>
