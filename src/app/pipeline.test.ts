@@ -1,34 +1,32 @@
 import { describe, it, expect } from 'vitest'
-import { assessPortfolio } from './pipeline'
+import { assessPortfolio, assessAllChannels, sortByHealth, hasExpiringToken, isStale } from './pipeline'
 import { generatePortfolio } from '../sim/generator'
+import { CHANNELS } from '../domain/types'
 
-describe('assessPortfolio', () => {
-  it('produces one assessment per account', () => {
+describe('pipeline', () => {
+  it('assesses every account', () => {
     const sim = generatePortfolio(10, 7)
-    const assessments = assessPortfolio(sim, 55)
-    expect(assessments).toHaveLength(10)
+    expect(assessPortfolio(sim)).toHaveLength(10)
   })
 
-  it('all accounts look healthy on the day before cutover', () => {
-    const sim = generatePortfolio(10, 7)
-    const assessments = assessPortfolio(sim, 27)
-    expect(assessments.every((a) => a.health.status === 'healthy')).toBe(true)
-  })
-
-  it('surfaces at least one at-risk/critical account after full cutover', () => {
+  it('assesses one rollup per channel', () => {
     const sim = generatePortfolio(20, 7)
-    const assessments = assessPortfolio(sim, 55)
-    const risky = assessments.filter((a) => a.health.status === 'at-risk' || a.health.status === 'critical')
-    expect(risky.length).toBeGreaterThan(0)
+    const accounts = assessPortfolio(sim)
+    const channels = assessAllChannels(sim, accounts)
+    expect(channels.map((c) => c.channel).sort()).toEqual([...CHANNELS].sort())
   })
 
-  it('includes a commission-mismatch account among non-healthy accounts', () => {
-    const sim = generatePortfolio(30, 7)
-    const assessments = assessPortfolio(sim, 55)
-    // at least one non-healthy account has financialParity as its root cause
-    const hasFinancial = assessments.some(
-      (a) => a.health.status !== 'healthy' && a.diagnosis.rootCause?.kind === 'financialParity',
-    )
-    expect(hasFinancial).toBe(true)
+  it('sortByHealth puts the lowest score first', () => {
+    const sim = generatePortfolio(20, 7)
+    const sorted = sortByHealth(assessPortfolio(sim))
+    for (let i = 1; i < sorted.length; i++) {
+      expect(sorted[i].health.score).toBeGreaterThanOrEqual(sorted[i - 1].health.score)
+    }
+  })
+
+  it('hasExpiringToken and isStale are booleans', () => {
+    const a = assessPortfolio(generatePortfolio(5, 7))[0]
+    expect(typeof hasExpiringToken(a)).toBe('boolean')
+    expect(typeof isStale(a)).toBe('boolean')
   })
 })

@@ -1,26 +1,25 @@
 import { describe, it, expect } from 'vitest'
-import { renderHook } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import { render, screen } from '@testing-library/react'
 import { DashboardProvider, useDashboard } from './store'
-import { TIMELINE_DAYS } from '../domain/types'
 
-const wrapper = ({ children }: { children: ReactNode }) => (
-  <DashboardProvider seed={7} count={20}>{children}</DashboardProvider>
-)
+function Probe() {
+  const { accounts, channels } = useDashboard()
+  return (
+    <div>
+      <span data-testid="accounts">{accounts.length}</span>
+      <span data-testid="channels">{channels.length}</span>
+    </div>
+  )
+}
 
-describe('dashboard store', () => {
-  it('loads the fully-migrated portfolio assessments', () => {
-    const { result } = renderHook(() => useDashboard(), { wrapper })
-    expect(result.current.currentDay).toBe(TIMELINE_DAYS - 1)
-    expect(result.current.assessments.length).toBe(20)
-  })
-
-  it('surfaces at-risk/critical accounts immediately (no time travel needed)', () => {
-    const { result } = renderHook(() => useDashboard(), { wrapper })
-    const risky = result.current.assessments.filter(
-      (a) => a.health.status === 'at-risk' || a.health.status === 'critical',
+describe('DashboardProvider', () => {
+  it('exposes assessed accounts and channels', () => {
+    render(
+      <DashboardProvider seed={7} count={12}>
+        <Probe />
+      </DashboardProvider>,
     )
-    expect(risky.length).toBeGreaterThan(0)
+    expect(screen.getByTestId('accounts').textContent).toBe('12')
+    expect(screen.getByTestId('channels').textContent).toBe('4')
   })
-
 })

@@ -1,16 +1,32 @@
-import type { AccountAssessment } from '../domain/types'
-import type { SimulatedAccount } from '../sim/generator'
-import { reconcile } from '../adapters/reconcile'
-import { assess } from '../engine/score'
+import type { AccountAssessment, ChannelAssessment, AccountBundle } from '../domain/types'
+import { CHANNELS } from '../domain/types'
+import { assessAccount } from '../engine/score'
+import { assessChannel } from '../engine/channel'
+import { daysUntil, daysSince } from './dates'
 
-// Runs the full sim -> adapters -> engine path for every account at a given clock day.
-export function assessPortfolio(sim: SimulatedAccount[], currentDay: number): AccountAssessment[] {
-  return sim.map((acct) => {
-    const timeline = reconcile(acct, currentDay)
-    return assess(acct.advertiser, acct.facts, timeline)
+export function assessPortfolio(sim: AccountBundle[]): AccountAssessment[] {
+  return sim.map(assessAccount)
+}
+
+export function assessAllChannels(
+  sim: AccountBundle[], accounts: AccountAssessment[],
+): ChannelAssessment[] {
+  const conns = sim.flatMap((a) => a.connections)
+  const quota = sim.flatMap((a) => a.quota)
+  return CHANNELS.map((ch) => assessChannel(ch, conns, quota, accounts))
+}
+
+export function sortByHealth(xs: AccountAssessment[]): AccountAssessment[] {
+  return [...xs].sort((a, b) => a.health.score - b.health.score)
+}
+
+export function hasExpiringToken(a: AccountAssessment): boolean {
+  return a.connections.some((c) => {
+    const d = daysUntil(c.tokenExpiresAt)
+    return d >= 0 && d <= 7
   })
 }
 
-export function sortByRisk(assessments: AccountAssessment[]): AccountAssessment[] {
-  return [...assessments].sort((a, b) => b.health.dollarsAtRisk - a.health.dollarsAtRisk)
+export function isStale(a: AccountAssessment): boolean {
+  return a.connections.some((c) => daysSince(c.lastConnectionSyncedAt) >= 7)
 }
