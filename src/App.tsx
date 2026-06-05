@@ -1,11 +1,10 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { DashboardProvider } from './app/store'
 import { AuthProvider, useAuth } from './auth/useAuth'
 import { LoginPage } from './ui/LoginPage'
 import { Layout } from './ui/Layout'
 import { AccountsView } from './ui/AccountsView'
 import { AccountPage } from './ui/AccountPage'
-import { PlatformsView } from './ui/PlatformsView'
 import { PlatformPage } from './ui/PlatformPage'
 
 function Gate() {
@@ -18,7 +17,7 @@ function Gate() {
           <Route element={<Layout />}>
             <Route index element={<AccountsView />} />
             <Route path="accounts/:id" element={<AccountPage />} />
-            <Route path="platforms" element={<PlatformsView />} />
+            <Route path="platforms" element={<Navigate to="/" replace />} />
             <Route path="platforms/:channel" element={<PlatformPage />} />
             <Route path="*" element={<AccountsView />} />
           </Route>

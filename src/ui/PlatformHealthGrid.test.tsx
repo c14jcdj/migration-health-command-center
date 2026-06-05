@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { PlatformsView } from './PlatformsView'
+import { PlatformHealthGrid } from './PlatformHealthGrid'
 import { PlatformPage } from './PlatformPage'
 import { DashboardProvider } from '../app/store'
 
-describe('PlatformsView', () => {
+describe('PlatformHealthGrid', () => {
   it('renders a tile for each of the four channels', () => {
     render(
       <DashboardProvider seed={7} count={20}>
         <MemoryRouter>
-          <PlatformsView />
+          <PlatformHealthGrid />
         </MemoryRouter>
       </DashboardProvider>,
     )

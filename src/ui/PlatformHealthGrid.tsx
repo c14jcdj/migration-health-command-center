@@ -4,7 +4,7 @@ import { STATUS_COLOR, STATUS_LABEL, STATUS_TEXT } from './AccountBoard'
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
-export function PlatformsView() {
+export function PlatformHealthGrid() {
   const { channels } = useDashboard()
   return (
     <section className="p-4">
