@@ -5,7 +5,7 @@ import { CHANNELS } from '../domain/types'
 import { isoDaysAgo, isoDaysFromNow } from '../app/dates'
 import { makeRng } from './rng'
 import { normalizeConnection, normalizePost } from '../adapters/normalize'
-import type { RawConnection, RawPost } from '../adapters/normalize'
+import type { RawConnection, RawPost } from '../api/types'
 import type { ScenarioId } from './scenarios'
 import { SCENARIOS } from './scenarios'
 
