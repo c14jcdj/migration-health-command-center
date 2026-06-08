@@ -1,11 +1,12 @@
-import type {
-  AccountBundle, Channel, Connection, Post, DiscoveryCursor, QuotaUsage, CreatorAccount,
-} from '../domain/types'
+import type { Channel } from '../domain/types'
 import { CHANNELS } from '../domain/types'
 import { isoDaysAgo, isoDaysFromNow } from '../app/dates'
 import { makeRng } from './rng'
-import { normalizeConnection, normalizePost } from '../adapters/normalize'
-import type { RawConnection, RawPost } from '../api/types'
+import { normalizeBundle } from '../adapters/normalize'
+import type {
+  RawAccount, RawConnection, RawPost, RawCursor, RawQuota, RawAccountBundle,
+} from '../api/types'
+import type { AccountBundle } from '../domain/types'
 import type { ScenarioId } from './scenarios'
 import { SCENARIOS } from './scenarios'
 
@@ -29,24 +30,24 @@ function ownerEmail(owner: string): string {
   return owner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@rakuten.com'
 }
 
-export function generateAccount(index: number, scenario: ScenarioId, seed: number): AccountBundle {
+export function generateRawAccount(index: number, scenario: ScenarioId, seed: number): RawAccountBundle {
   const id = `acct-${index}`
   const rng = makeRng(seed * 1000 + index)
   const owner = OWNERS[index % OWNERS.length]
   const channels = channelsFor(index)
 
-  const account: CreatorAccount = {
+  const account: RawAccount = {
     id,
     handle: `@${HANDLES[index % HANDLES.length]}${Math.floor(index / HANDLES.length) + 1}`,
-    displayName: HANDLES[index % HANDLES.length].replace(/^\w/, (m) => m.toUpperCase()),
+    display_name: HANDLES[index % HANDLES.length].replace(/^\w/, (m) => m.toUpperCase()),
     owner,
-    ownerEmail: ownerEmail(owner),
+    owner_email: ownerEmail(owner),
     connected: true,
     followers: scenario === 'missing-followers' ? null : 1000 + Math.floor(rng() * 900000),
   }
 
   // --- Connections (one per channel) ---
-  const connections: Connection[] = channels.map((channel, ci) => {
+  const connections: RawConnection[] = channels.map((channel, ci) => {
     const cid = `${id}-${channel.toLowerCase()}`
     const raw: RawConnection = {
       id: cid,
@@ -74,7 +75,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
         raw.refresh_failures = raw.refresh_attempts
       }
     }
-    return normalizeConnection(raw)
+    return raw
   })
 
   const primaryChannel = channels[0]
@@ -82,7 +83,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
   // --- Posts (trailing 21 days) ---
   // baseCadence = posts per week the account normally produces.
   const baseCadence = 3 + Math.floor(rng() * 18) // 3..20 / week
-  const posts: Post[] = []
+  const posts: RawPost[] = []
   let pi = 0
   function emitPostsForWindow(weekIndex: number, count: number) {
     for (let k = 0; k < count; k++) {
@@ -116,7 +117,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
           raw.has_media = false
         }
       }
-      posts.push(normalizePost(raw))
+      posts.push(raw)
     }
   }
   // weeks 2 and 1 (prior) at baseline; week 0 (recent) reduced for the drop scenario.
@@ -126,14 +127,14 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
   emitPostsForWindow(0, recentCount)
 
   // --- Discovery cursors (one per connection) ---
-  const cursors: DiscoveryCursor[] = connections.map((c, ci) => ({
-    connectionId: c.id,
-    lastRun: scenario === 'stale-sync' && ci === 0 ? isoDaysAgo(9) : isoDaysAgo(Math.floor(rng() * 2)),
+  const cursors: RawCursor[] = connections.map((c, ci) => ({
+    connection_id: c.id,
+    last_run: scenario === 'stale-sync' && ci === 0 ? isoDaysAgo(9) : isoDaysAgo(Math.floor(rng() * 2)),
     complete: !(scenario === 'incomplete-cursor' && ci === 0),
   }))
 
   // --- Quota (trailing 14 days for each channel the account uses) ---
-  const quota: QuotaUsage[] = []
+  const quota: RawQuota[] = []
   for (const channel of channels) {
     const limit = 10000
     for (let d = 13; d >= 0; d--) {
@@ -148,13 +149,21 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
   return { account, connections, posts, cursors, quota }
 }
 
-export function generatePortfolio(count: number, seed: number): AccountBundle[] {
-  const out: AccountBundle[] = []
+export function generateAccount(index: number, scenario: ScenarioId, seed: number): AccountBundle {
+  return normalizeBundle(generateRawAccount(index, scenario, seed))
+}
+
+export function generateRawPortfolio(count: number, seed: number): RawAccountBundle[] {
+  const out: RawAccountBundle[] = []
   for (let i = 0; i < count; i++) {
     // ~60% healthy; the rest cycle through the nine failure modes deterministically.
     const scenario: ScenarioId =
       i % 5 < 2 ? SCENARIOS[1 + (i % (SCENARIOS.length - 1))] : 'healthy'
-    out.push(generateAccount(i, scenario, seed))
+    out.push(generateRawAccount(i, scenario, seed))
   }
   return out
+}
+
+export function generatePortfolio(count: number, seed: number): AccountBundle[] {
+  return generateRawPortfolio(count, seed).map(normalizeBundle)
 }

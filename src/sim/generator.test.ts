@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { generateAccount, generatePortfolio } from './generator'
+import { generateAccount, generatePortfolio, generateRawAccount, generateRawPortfolio } from './generator'
+import { normalizeBundle } from '../adapters/normalize'
 import { SCENARIOS } from './scenarios'
 import { assessAccount } from '../engine/score'
 import { daysUntil, daysSince } from '../app/dates'
@@ -44,6 +45,30 @@ describe('generateAccount', () => {
       const a = assessAccount(generateAccount(i, SCENARIOS[i], 7))
       expect(a.health.status, `${SCENARIOS[i]} should not be healthy`).not.toBe('healthy')
     }
+  })
+})
+
+describe('generateRawAccount', () => {
+  it('returns snake_case raw wire shapes', () => {
+    const raw = generateRawAccount(0, 'healthy', 7)
+    expect(raw.account).toHaveProperty('display_name')
+    expect(raw.account).toHaveProperty('owner_email')
+    expect(raw.connections[0]).toHaveProperty('token_expires_at')
+    expect(raw.posts[0]).toHaveProperty('posted_at')
+    expect(raw.cursors[0]).toHaveProperty('connection_id')
+  })
+
+  it('normalizes to exactly what generateAccount returns (parity)', () => {
+    expect(normalizeBundle(generateRawAccount(3, 'healthy', 1)))
+      .toEqual(generateAccount(3, 'healthy', 1))
+  })
+})
+
+describe('generateRawPortfolio', () => {
+  it('returns the requested count of raw bundles', () => {
+    const port = generateRawPortfolio(5, 7)
+    expect(port).toHaveLength(5)
+    expect(port[0].account).toHaveProperty('owner_email')
   })
 })
 
