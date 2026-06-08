@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { NeedsAttentionQueue } from './NeedsAttentionQueue'
 import { DashboardProvider, useDashboard } from '../app/store'
+import { MockApiClient } from '../api/mockClient'
 
 function Probe() {
   const { accounts } = useDashboard()
@@ -10,17 +11,17 @@ function Probe() {
 }
 
 describe('NeedsAttentionQueue', () => {
-  it('lists exactly the non-healthy accounts', () => {
+  it('lists exactly the non-healthy accounts', async () => {
     render(
-      <DashboardProvider seed={7} count={20}>
+      <DashboardProvider client={new MockApiClient({ seed: 7, count: 20, latencyMs: 0 })}>
         <MemoryRouter>
           <NeedsAttentionQueue />
           <Probe />
         </MemoryRouter>
       </DashboardProvider>,
     )
+    await waitFor(() => expect(Number(screen.getByTestId('expected').textContent)).toBeGreaterThan(0))
     const expected = Number(screen.getByTestId('expected').textContent)
-    expect(expected).toBeGreaterThan(0)
     expect(screen.getByText('Needs attention')).toBeInTheDocument()
     expect(screen.getAllByRole('link')).toHaveLength(expected)
   })

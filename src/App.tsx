@@ -9,9 +9,12 @@ import { PlatformPage } from './ui/PlatformPage'
 
 function Gate() {
   const { isAuthenticated } = useAuth()
-  if (!isAuthenticated) return <LoginPage />
+  return isAuthenticated ? <AuthenticatedApp /> : <LoginPage />
+}
+
+function AuthenticatedApp() {
   return (
-    <DashboardProvider seed={7} count={48}>
+    <DashboardProvider>
       <BrowserRouter>
         <Routes>
           <Route element={<Layout />}>
