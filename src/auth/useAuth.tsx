@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import { checkCredentials } from './auth'
 
-const STORAGE_KEY = 'mhcc-auth'
+const STORAGE_KEY = 'sdcc-auth'
 
 interface AuthState {
   isAuthenticated: boolean
