@@ -6,6 +6,7 @@ import { Layout } from './ui/Layout'
 import { AccountsView } from './ui/AccountsView'
 import { AccountPage } from './ui/AccountPage'
 import { PlatformPage } from './ui/PlatformPage'
+import { DashboardBoundary } from './ui/DashboardBoundary'
 
 function Gate() {
   const { isAuthenticated } = useAuth()
@@ -15,17 +16,19 @@ function Gate() {
 function AuthenticatedApp() {
   return (
     <DashboardProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<AccountsView />} />
-            <Route path="accounts/:id" element={<AccountPage />} />
-            <Route path="platforms" element={<Navigate to="/" replace />} />
-            <Route path="platforms/:channel" element={<PlatformPage />} />
-            <Route path="*" element={<AccountsView />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+      <DashboardBoundary>
+        <BrowserRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<AccountsView />} />
+              <Route path="accounts/:id" element={<AccountPage />} />
+              <Route path="platforms" element={<Navigate to="/" replace />} />
+              <Route path="platforms/:channel" element={<PlatformPage />} />
+              <Route path="*" element={<AccountsView />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </DashboardBoundary>
     </DashboardProvider>
   )
 }
