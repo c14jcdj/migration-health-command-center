@@ -2,7 +2,7 @@ import type { Signal, SignalKind, Recommendation } from '../domain/types'
 
 const PLAYBOOK: Record<SignalKind, Recommendation> = {
   trackingIntegrity: {
-    action: 'Re-validate the impact.com tracking tag and event firing; restore conversion capture today.',
+    action: 'Re-validate the Cascade tracking tag and event firing; restore conversion capture today.',
     talkingPoint: 'We proactively caught a tracking gap affecting your conversions during the platform move and are restoring it now — no action needed on your side.',
   },
   partnerParticipation: {

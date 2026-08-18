@@ -4,7 +4,7 @@ import { makeRng } from './rng'
 import type { ScenarioId } from './scenarios'
 import { SCENARIOS } from './scenarios'
 
-export interface RakutenRawPoint {
+export interface BeaconRawPoint {
   mid: string
   date: number
   clicks: number
@@ -13,7 +13,7 @@ export interface RakutenRawPoint {
   commissions: number
 }
 
-export interface ImpactRawPoint {
+export interface CascadeRawPoint {
   CampaignId: string
   Day: number
   Clicks: number
@@ -25,8 +25,8 @@ export interface ImpactRawPoint {
 export interface SimulatedAccount {
   advertiser: Advertiser
   facts: AccountFacts
-  rakutenRaw: RakutenRawPoint[]
-  impactRaw: ImpactRawPoint[]
+  beaconRaw: BeaconRawPoint[]
+  cascadeRaw: CascadeRawPoint[]
 }
 
 const PRE_DAYS = DEFAULT_GO_LIVE_DAY // 28
@@ -40,10 +40,10 @@ const NAMES = [
 
 function makeFacts(id: string, scenario: ScenarioId, rng: () => number): AccountFacts {
   const partners: Partner[] = [
-    { id: `${id}-p1`, name: 'TopCashback', migrated: scenario !== 'top-publisher-drop', revenueShare: 0.35 },
-    { id: `${id}-p2`, name: 'Honey', migrated: true, revenueShare: 0.25 },
-    { id: `${id}-p3`, name: 'Wirecutter', migrated: true, revenueShare: 0.2 },
-    { id: `${id}-p4`, name: 'RetailMeNot', migrated: true, revenueShare: 0.2 },
+    { id: `${id}-p1`, name: 'CashCompass', migrated: scenario !== 'top-publisher-drop', revenueShare: 0.35 },
+    { id: `${id}-p2`, name: 'SaveScout', migrated: true, revenueShare: 0.25 },
+    { id: `${id}-p3`, name: 'The Gearlist', migrated: true, revenueShare: 0.2 },
+    { id: `${id}-p4`, name: 'PromoPatch', migrated: true, revenueShare: 0.2 },
   ]
   const baseRate = 0.08 + rng() * 0.04
   return {
@@ -91,7 +91,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
   const contractValue = 40000 + Math.floor(rng() * 460000)
 
   const amOwner = ['A. Rivera', 'B. Chen', 'C. Okafor', 'D. Patel'][index % 4]
-  const amEmail = amOwner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@rakuten.com'
+  const amEmail = amOwner.toLowerCase().replace('. ', '.').replace(/\s+/g, '') + '@beaconpartners.com'
 
   // Stagger the real-world cutover date per retailer across a ~3-week window around
   // 2026-05-06. Derived from index (not rng) so the synthetic sales stream is unchanged.
@@ -113,13 +113,13 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
 
   const noise = () => 0.9 + rng() * 0.2
 
-  const rakutenRaw: RakutenRawPoint[] = []
+  const beaconRaw: BeaconRawPoint[] = []
   for (let d = 0; d < PRE_DAYS; d++) {
     const f = WEEKDAY_FACTOR[d % 7] * noise()
     const clicks = Math.round(baseClicks * f)
     const orders = Math.round(clicks * baseConv)
     const sales = Math.round(orders * baseAov)
-    rakutenRaw.push({
+    beaconRaw.push({
       mid: id,
       date: d,
       clicks,
@@ -129,7 +129,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     })
   }
 
-  const impactRaw: ImpactRawPoint[] = []
+  const cascadeRaw: CascadeRawPoint[] = []
   for (let i = 0; i < POST_DAYS; i++) {
     const d = PRE_DAYS + i
     const f = WEEKDAY_FACTOR[d % 7] * noise()
@@ -137,7 +137,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     const factor = postFactor(scenario, facts, i)
     const orders = Math.round(clicks * baseConv * factor)
     const sales = Math.round(orders * baseAov)
-    impactRaw.push({
+    cascadeRaw.push({
       CampaignId: id,
       Day: d,
       Clicks: clicks,
@@ -147,7 +147,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     })
   }
 
-  return { advertiser, facts, rakutenRaw, impactRaw }
+  return { advertiser, facts, beaconRaw, cascadeRaw }
 }
 
 export function generatePortfolio(count: number, seed: number): SimulatedAccount[] {

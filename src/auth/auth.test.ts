@@ -7,7 +7,7 @@ describe('checkCredentials', () => {
   })
 
   it('is case-insensitive and trims the email', () => {
-    expect(checkCredentials('  DEMO@Rakuten.com ', DEMO_PASSWORD)).toBe(true)
+    expect(checkCredentials('  DEMO@BeaconPartners.com ', DEMO_PASSWORD)).toBe(true)
   })
 
   it('rejects a wrong password', () => {

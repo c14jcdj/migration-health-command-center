@@ -25,7 +25,7 @@ describe('RetailerPage', () => {
   it('shows the account manager contact and key metrics for a retailer', () => {
     renderAt('/retailers/adv-1')
     // AM email is rendered as a mailto link
-    const email = screen.getByText(/@rakuten\.com$/)
+    const email = screen.getByText(/@beaconpartners\.com$/)
     expect(email).toBeInTheDocument()
     expect(email.closest('a')?.getAttribute('href')).toMatch(/^mailto:/)
     // key metric labels are present

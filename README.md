@@ -1,18 +1,18 @@
 # Migration Health Command Center
 
-An early-warning system that protects revenue during the **Rakuten Advertising × impact.com platform migration**.
+An early-warning system that protects revenue during the **Beacon Partners → Cascade platform migration**.
 
-> **Demo project · synthetic data.** Everything here runs on deterministic, generated data — no real customer or platform data is used or required.
+> **Demo project · synthetic data · fictional companies.** Everything here runs on deterministic, generated data — no real customer or platform data is used or required. Beacon Partners, Cascade, and every retailer and publisher named in the app are fictional; any resemblance to real companies is coincidental.
 
 ## Why this exists
 
-In April 2026 Rakuten Advertising selected impact.com as its exclusive technology platform, and Rakuten's affiliate advertiser accounts are migrating onto impact.com's rails. Rakuten keeps what the alliance leaves it to own: **client-facing account management and managed services**.
+Beacon Partners, an affiliate marketing agency, is retiring its legacy in-house platform and migrating its advertiser accounts onto **Cascade**, a third-party partnership platform. Beacon keeps what it has always owned: **client-facing account management and managed services**.
 
 The biggest threat to that book of business during the migration is **silent churn**. At each cutover, tracking can break, a top publisher can fail to migrate, a product feed can fail to import, or commission rules can land wrong — and the first anyone usually hears of it is an angry client call, by which point the revenue (and often the account) is already leaving.
 
 This tool watches every migrating account, compares performance **before vs. after cutover** on an apples-to-apples basis, and surfaces accounts that are silently degrading **before the client notices** — as a ranked, dollar-valued at-risk queue with a root-cause diagnosis and a recommended action for the account manager.
 
-It does **not** compete with impact.com's platform. It makes Rakuten's account teams the reason clients stay through the transition.
+It does **not** compete with Cascade's platform. It makes Beacon's account teams the reason clients stay through the transition.
 
 ## What it does
 
@@ -36,7 +36,7 @@ app/       Pipeline orchestration + React state / time machine
 ui/        Portfolio board, at-risk queue, account drill-down, playbook panel, demo controls
 ```
 
-In production, `adapters/rakuten` and `adapters/impact` would wrap the **Rakuten Advanced Reports API** and the **impact.com Brand API** respectively; nothing in `engine/` or `ui/` would change.
+In production, `adapters/beacon` and `adapters/cascade` would wrap the legacy platform's reporting API and Cascade's brand API respectively; nothing in `engine/` or `ui/` would change.
 
 ## Getting started
 

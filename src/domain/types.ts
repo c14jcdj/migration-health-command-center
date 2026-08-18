@@ -1,4 +1,4 @@
-export type Platform = 'rakuten' | 'impact'
+export type Platform = 'beacon' | 'cascade'
 export type MigrationStatus = 'not-started' | 'in-progress' | 'live'
 
 export interface Advertiser {

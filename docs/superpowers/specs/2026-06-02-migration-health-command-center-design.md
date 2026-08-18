@@ -2,23 +2,23 @@
 
 **Date:** 2026-06-02
 **Status:** Approved design, ready for implementation planning
-**Author:** (Rakuten engineer) + Claude
+**Author:** (Beacon engineer) + Claude
 
 ## Context
 
-On 2026-04-28 Rakuten International and impact.com announced a strategic alliance making
-impact.com Rakuten's *exclusive technology platform*. Rakuten's affiliate advertiser clients
-are migrating onto impact.com's rails; Rakuten retains client-facing account management,
+On 2026-04-28 Beacon International and Cascade announced a strategic alliance making
+Cascade Beacon's *exclusive technology platform*. Beacon's affiliate advertiser clients
+are migrating onto Cascade's rails; Beacon retains client-facing account management,
 managed services, and performance intelligence.
 
-The single biggest threat to Rakuten's book of business during this migration is **client
+The single biggest threat to Beacon's book of business during this migration is **client
 churn**: at each cutover, tracking can break, top publishers can fail to migrate, and
 commission rules can land wrong — and the first signal is usually an angry client call, by
 which point revenue (and often the account) is already leaving.
 
 This app is a demo-able prototype built by one engineer on **synthetic data** to prove value
-to Rakuten leadership. It strengthens what the alliance leaves Rakuten to own (account
-management / managed services) rather than competing with impact.com's platform.
+to Beacon leadership. It strengthens what the alliance leaves Beacon to own (account
+management / managed services) rather than competing with Cascade's platform.
 
 ## Purpose
 
@@ -52,9 +52,9 @@ clients without touching the engine or UI ("swap the adapter and it's production
 
 - **`domain`** — pure canonical types: `Advertiser`, `Partner`, `PerformancePoint`, `Signal`,
   `Diagnosis`, `Recommendation`, `HealthScore`. No platform specifics.
-- **`adapters`** — `RakutenAdapter` + `ImpactAdapter`, each mapping a platform's raw shape →
-  canonical records. Demo: fed by the simulator. Prod: would wrap Rakuten Advanced Reports /
-  impact.com Brand APIs. This reconciliation is the architectural centerpiece — it makes a
+- **`adapters`** — `BeaconAdapter` + `CascadeAdapter`, each mapping a platform's raw shape →
+  canonical records. Demo: fed by the simulator. Prod: would wrap Beacon Advanced Reports /
+  Cascade Brand APIs. This reconciliation is the architectural centerpiece — it makes a
   valid pre/post comparison possible across two platforms with different metric definitions,
   attribution windows, and partner IDs.
 - **`simulator`** — generates realistic per-platform raw data across each account's timeline,
@@ -68,7 +68,7 @@ clients without touching the engine or UI ("swap the adapter and it's production
 
 1. Simulator produces per-platform raw records.
 2. Adapters normalize each platform's raw records → canonical records.
-3. Reconciliation joins each advertiser's *pre* (Rakuten) and *post* (impact.com) data into one
+3. Reconciliation joins each advertiser's *pre* (Beacon) and *post* (Cascade) data into one
    unified timeline around the cutover date.
 4. Engine computes baseline, anomalies, and per-signal diagnoses.
 5. Scoring produces a health score + status + $-at-risk.
@@ -82,13 +82,13 @@ provenance for every column:
 
 | Domain | Fields | Real source (production) |
 |---|---|---|
-| Account registry & migration state | advertiser id, name, tier/value, AM owner, migration status, go-live date | Internal Rakuten CRM + migration ops tracker |
-| Pre-migration performance (baseline) | daily clicks, orders, sales/GMV, commission, AOV, conv. rate, EPC | Rakuten Advanced Reports API |
-| Post-migration performance (actual) | same metrics, same grain, post-cutover | impact.com Brand API (reporting/exports) |
-| Partner/publisher participation | active publishers, top-partner concentration, migrated flag | Rakuten reports → impact.com partner data |
-| Tracking/link integrity | tag firing status, tracking-gap windows, event flow | Rakuten Events API (near-real-time) + impact.com tracking |
+| Account registry & migration state | advertiser id, name, tier/value, AM owner, migration status, go-live date | Internal Beacon CRM + migration ops tracker |
+| Pre-migration performance (baseline) | daily clicks, orders, sales/GMV, commission, AOV, conv. rate, EPC | Beacon Advanced Reports API |
+| Post-migration performance (actual) | same metrics, same grain, post-cutover | Cascade Brand API (reporting/exports) |
+| Partner/publisher participation | active publishers, top-partner concentration, migrated flag | Beacon reports → Cascade partner data |
+| Tracking/link integrity | tag firing status, tracking-gap windows, event flow | Beacon Events API (near-real-time) + Cascade tracking |
 | Catalog/product feeds | feed present, item count, freshness | Product Search / catalog APIs (both) |
-| Financials/payout parity | commission rules, payouts, locking periods, discrepancies | impact.com financials API; Rakuten financials |
+| Financials/payout parity | commission rules, payouts, locking periods, discrepancies | Cascade financials API; Beacon financials |
 | Program config parity | commission rates, offers, terms (before vs. after) | Advertisers API (both) |
 | Business context | contract value, renewal date, support tickets | Internal CRM + support |
 
@@ -152,6 +152,6 @@ naive threshold. Close on the dollar value of accounts saved.
 
 ## Open questions / future work
 
-- Real API integration via the adapter seam (replace simulator with Rakuten/impact.com clients).
+- Real API integration via the adapter seam (replace simulator with Beacon/Cascade clients).
 - Option B: fold Cash Back incrementality signals in as a "why" layer (the data moat).
 - Persistence + multi-user + auth if it graduates from demo to internal tool.

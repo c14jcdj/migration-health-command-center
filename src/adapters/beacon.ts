@@ -1,11 +1,11 @@
 import type { PerformancePoint } from '../domain/types'
-import type { RakutenRawPoint } from '../sim/generator'
+import type { BeaconRawPoint } from '../sim/generator'
 
-export function normalizeRakuten(r: RakutenRawPoint): PerformancePoint {
+export function normalizeBeacon(r: BeaconRawPoint): PerformancePoint {
   return {
     advertiserId: r.mid,
     day: r.date,
-    platform: 'rakuten',
+    platform: 'beacon',
     clicks: r.clicks,
     orders: r.num_orders,
     sales: r.sale_amount,

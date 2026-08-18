@@ -88,7 +88,7 @@ export function RetailerPage() {
             {tickets.map((t) => (
               <li key={t.id} className="flex items-center justify-between py-2">
                 <a
-                  href={`https://rakuten.atlassian.net/browse/${t.id}`}
+                  href={`https://beaconpartners.atlassian.net/browse/${t.id}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-sm font-medium text-brand hover:underline"

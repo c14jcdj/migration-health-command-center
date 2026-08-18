@@ -1,11 +1,11 @@
 import type { PerformancePoint } from '../domain/types'
-import type { ImpactRawPoint } from '../sim/generator'
+import type { CascadeRawPoint } from '../sim/generator'
 
-export function normalizeImpact(r: ImpactRawPoint): PerformancePoint {
+export function normalizeCascade(r: CascadeRawPoint): PerformancePoint {
   return {
     advertiserId: r.CampaignId,
     day: r.Day,
-    platform: 'impact',
+    platform: 'cascade',
     clicks: r.Clicks,
     orders: r.Actions,
     sales: r.Amount,

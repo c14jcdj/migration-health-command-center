@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build a client-side React demo that watches advertisers migrating from Rakuten's legacy platform onto impact.com, detects post-cutover performance degradation on synthetic data, and surfaces a ranked, dollar-valued at-risk queue with root-cause diagnoses and AM playbooks.
+**Goal:** Build a client-side React demo that watches advertisers migrating from Beacon's legacy platform onto Cascade, detects post-cutover performance degradation on synthetic data, and surfaces a ranked, dollar-valued at-risk queue with root-cause diagnoses and AM playbooks.
 
 **Architecture:** Layered and framework-agnostic at the core. A seeded simulator emits per-platform raw data → adapters normalize each platform to a canonical shape → reconciliation joins each advertiser's pre/post timeline → a pure engine computes baselines, anomaly signals, health scores, and recommendations → React renders the dashboard. The simulator sits behind the same interface real API clients would, so it can be swapped for production data without touching the engine or UI.
 
@@ -18,8 +18,8 @@ src/
   sim/rng.ts                   Deterministic seeded PRNG
   sim/scenarios.ts             Failure-mode scenario definitions
   sim/generator.ts             Generates per-platform raw data + AccountFacts
-  adapters/rakuten.ts          Rakuten raw -> canonical PerformancePoint
-  adapters/impact.ts           impact.com raw -> canonical PerformancePoint
+  adapters/beacon.ts          Beacon raw -> canonical PerformancePoint
+  adapters/cascade.ts           Cascade raw -> canonical PerformancePoint
   adapters/reconcile.ts        Merge pre/post into one unified timeline
   engine/baseline.ts           Expected-value baseline + sustained-drop helpers
   engine/signals.ts            Per-signal diagnosis functions
@@ -48,7 +48,7 @@ tests/                         Mirrors src/ for *.test.ts
 
 Run:
 ```bash
-cd /Users/chermainespence/impact-proto
+cd /Users/chermainespence/migration-health-command-center
 npm create vite@latest . -- --template react-ts
 npm install
 npm install -D tailwindcss postcss autoprefixer vitest @testing-library/react @testing-library/jest-dom jsdom
@@ -120,7 +120,7 @@ git commit -m "chore: scaffold Vite + React + TS + Tailwind + Vitest"
 - [ ] **Step 1: Write the canonical types**
 
 ```ts
-export type Platform = 'rakuten' | 'impact'
+export type Platform = 'beacon' | 'cascade'
 export type MigrationStatus = 'not-started' | 'in-progress' | 'live'
 
 export interface Advertiser {
@@ -400,35 +400,35 @@ import { describe, it, expect } from 'vitest'
 import { generateAccount, generatePortfolio } from './generator'
 
 describe('generateAccount', () => {
-  it('produces 28 pre-cutover rakuten rows and 28 post-cutover impact rows', () => {
+  it('produces 28 pre-cutover beacon rows and 28 post-cutover cascade rows', () => {
     const acct = generateAccount(0, 'healthy', 7)
-    expect(acct.rakutenRaw).toHaveLength(28)
-    expect(acct.impactRaw).toHaveLength(28)
-    expect(acct.rakutenRaw.every((r) => r.date < 28)).toBe(true)
-    expect(acct.impactRaw.every((r) => r.Day >= 28)).toBe(true)
+    expect(acct.beaconRaw).toHaveLength(28)
+    expect(acct.cascadeRaw).toHaveLength(28)
+    expect(acct.beaconRaw.every((r) => r.date < 28)).toBe(true)
+    expect(acct.cascadeRaw.every((r) => r.Day >= 28)).toBe(true)
   })
 
   it('is deterministic for a given index+seed', () => {
     const a = generateAccount(3, 'healthy', 1)
     const b = generateAccount(3, 'healthy', 1)
-    expect(a.rakutenRaw).toEqual(b.rakutenRaw)
-    expect(a.impactRaw).toEqual(b.impactRaw)
+    expect(a.beaconRaw).toEqual(b.beaconRaw)
+    expect(a.cascadeRaw).toEqual(b.cascadeRaw)
   })
 
   it('drops post-cutover orders to near zero for tracking-gap', () => {
     const acct = generateAccount(1, 'tracking-gap', 5)
-    const postOrders = acct.impactRaw.reduce((s, r) => s + r.Actions, 0)
-    const preOrders = acct.rakutenRaw.reduce((s, r) => s + r.num_orders, 0)
+    const postOrders = acct.cascadeRaw.reduce((s, r) => s + r.Actions, 0)
+    const preOrders = acct.beaconRaw.reduce((s, r) => s + r.num_orders, 0)
     expect(postOrders).toBeLessThan(preOrders * 0.25)
     // clicks keep flowing during a tracking gap
-    const postClicks = acct.impactRaw.reduce((s, r) => s + r.Clicks, 0)
+    const postClicks = acct.cascadeRaw.reduce((s, r) => s + r.Clicks, 0)
     expect(postClicks).toBeGreaterThan(0)
   })
 
   it('keeps post-cutover orders healthy for the healthy scenario', () => {
     const acct = generateAccount(2, 'healthy', 5)
-    const postOrders = acct.impactRaw.reduce((s, r) => s + r.Actions, 0)
-    const preOrders = acct.rakutenRaw.reduce((s, r) => s + r.num_orders, 0)
+    const postOrders = acct.cascadeRaw.reduce((s, r) => s + r.Actions, 0)
+    const preOrders = acct.beaconRaw.reduce((s, r) => s + r.num_orders, 0)
     expect(postOrders).toBeGreaterThan(preOrders * 0.7)
   })
 
@@ -450,7 +450,7 @@ import { Advertiser, AccountFacts, Partner, DEFAULT_GO_LIVE_DAY } from '../domai
 import { makeRng } from './rng'
 import { ScenarioId, SCENARIOS } from './scenarios'
 
-export interface RakutenRawPoint {
+export interface BeaconRawPoint {
   mid: string
   date: number
   clicks: number
@@ -459,7 +459,7 @@ export interface RakutenRawPoint {
   commissions: number
 }
 
-export interface ImpactRawPoint {
+export interface CascadeRawPoint {
   CampaignId: string
   Day: number
   Clicks: number
@@ -471,8 +471,8 @@ export interface ImpactRawPoint {
 export interface SimulatedAccount {
   advertiser: Advertiser
   facts: AccountFacts
-  rakutenRaw: RakutenRawPoint[]
-  impactRaw: ImpactRawPoint[]
+  beaconRaw: BeaconRawPoint[]
+  cascadeRaw: CascadeRawPoint[]
 }
 
 const PRE_DAYS = DEFAULT_GO_LIVE_DAY // 28
@@ -547,13 +547,13 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
 
   const noise = () => 0.9 + rng() * 0.2
 
-  const rakutenRaw: RakutenRawPoint[] = []
+  const beaconRaw: BeaconRawPoint[] = []
   for (let d = 0; d < PRE_DAYS; d++) {
     const f = WEEKDAY_FACTOR[d % 7] * noise()
     const clicks = Math.round(baseClicks * f)
     const orders = Math.round(clicks * baseConv)
     const sales = Math.round(orders * baseAov)
-    rakutenRaw.push({
+    beaconRaw.push({
       mid: id,
       date: d,
       clicks,
@@ -563,7 +563,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     })
   }
 
-  const impactRaw: ImpactRawPoint[] = []
+  const cascadeRaw: CascadeRawPoint[] = []
   for (let i = 0; i < POST_DAYS; i++) {
     const d = PRE_DAYS + i
     const f = WEEKDAY_FACTOR[d % 7] * noise()
@@ -571,7 +571,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     const factor = postFactor(scenario, facts, i)
     const orders = Math.round(clicks * baseConv * factor)
     const sales = Math.round(orders * baseAov)
-    impactRaw.push({
+    cascadeRaw.push({
       CampaignId: id,
       Day: d,
       Clicks: clicks,
@@ -581,7 +581,7 @@ export function generateAccount(index: number, scenario: ScenarioId, seed: numbe
     })
   }
 
-  return { advertiser, facts, rakutenRaw, impactRaw }
+  return { advertiser, facts, beaconRaw, cascadeRaw }
 }
 
 export function generatePortfolio(count: number, seed: number): SimulatedAccount[] {
@@ -613,33 +613,33 @@ git commit -m "feat: synthetic per-platform data generator with failure modes"
 ### Task 5: Platform adapters
 
 **Files:**
-- Create: `src/adapters/rakuten.ts`, `src/adapters/impact.ts`
+- Create: `src/adapters/beacon.ts`, `src/adapters/cascade.ts`
 - Test: `src/adapters/adapters.test.ts`
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
 import { describe, it, expect } from 'vitest'
-import { normalizeRakuten } from './rakuten'
-import { normalizeImpact } from './impact'
+import { normalizeBeacon } from './beacon'
+import { normalizeCascade } from './cascade'
 
 describe('adapters', () => {
-  it('normalizes a rakuten raw row to a canonical PerformancePoint', () => {
-    const point = normalizeRakuten({
+  it('normalizes a beacon raw row to a canonical PerformancePoint', () => {
+    const point = normalizeBeacon({
       mid: 'adv-0', date: 3, clicks: 100, num_orders: 4, sale_amount: 500, commissions: 40,
     })
     expect(point).toEqual({
-      advertiserId: 'adv-0', day: 3, platform: 'rakuten',
+      advertiserId: 'adv-0', day: 3, platform: 'beacon',
       clicks: 100, orders: 4, sales: 500, commission: 40,
     })
   })
 
-  it('normalizes an impact raw row to the same canonical shape', () => {
-    const point = normalizeImpact({
+  it('normalizes a cascade raw row to the same canonical shape', () => {
+    const point = normalizeCascade({
       CampaignId: 'adv-0', Day: 30, Clicks: 90, Actions: 3, Amount: 360, Payout: 30,
     })
     expect(point).toEqual({
-      advertiserId: 'adv-0', day: 30, platform: 'impact',
+      advertiserId: 'adv-0', day: 30, platform: 'cascade',
       clicks: 90, orders: 3, sales: 360, commission: 30,
     })
   })
@@ -649,20 +649,20 @@ describe('adapters', () => {
 - [ ] **Step 2: Run test to verify it fails**
 
 Run: `npm run test -- src/adapters/adapters.test.ts`
-Expected: FAIL — cannot find module `./rakuten`.
+Expected: FAIL — cannot find module `./beacon`.
 
 - [ ] **Step 3: Write minimal implementations**
 
-`src/adapters/rakuten.ts`:
+`src/adapters/beacon.ts`:
 ```ts
 import { PerformancePoint } from '../domain/types'
-import { RakutenRawPoint } from '../sim/generator'
+import { BeaconRawPoint } from '../sim/generator'
 
-export function normalizeRakuten(r: RakutenRawPoint): PerformancePoint {
+export function normalizeBeacon(r: BeaconRawPoint): PerformancePoint {
   return {
     advertiserId: r.mid,
     day: r.date,
-    platform: 'rakuten',
+    platform: 'beacon',
     clicks: r.clicks,
     orders: r.num_orders,
     sales: r.sale_amount,
@@ -671,16 +671,16 @@ export function normalizeRakuten(r: RakutenRawPoint): PerformancePoint {
 }
 ```
 
-`src/adapters/impact.ts`:
+`src/adapters/cascade.ts`:
 ```ts
 import { PerformancePoint } from '../domain/types'
-import { ImpactRawPoint } from '../sim/generator'
+import { CascadeRawPoint } from '../sim/generator'
 
-export function normalizeImpact(r: ImpactRawPoint): PerformancePoint {
+export function normalizeCascade(r: CascadeRawPoint): PerformancePoint {
   return {
     advertiserId: r.CampaignId,
     day: r.Day,
-    platform: 'impact',
+    platform: 'cascade',
     clicks: r.Clicks,
     orders: r.Actions,
     sales: r.Amount,
@@ -697,8 +697,8 @@ Expected: PASS (2 tests).
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/adapters/rakuten.ts src/adapters/impact.ts src/adapters/adapters.test.ts
-git commit -m "feat: rakuten + impact normalization adapters"
+git add src/adapters/beacon.ts src/adapters/cascade.ts src/adapters/adapters.test.ts
+git commit -m "feat: beacon + cascade normalization adapters"
 ```
 
 ---
@@ -733,7 +733,7 @@ describe('reconcile', () => {
   it('shows only pre-cutover data before go-live', () => {
     const acct = generateAccount(0, 'healthy', 1)
     const timeline = reconcile(acct, 10)
-    expect(timeline.every((p) => p.platform === 'rakuten')).toBe(true)
+    expect(timeline.every((p) => p.platform === 'beacon')).toBe(true)
     expect(timeline).toHaveLength(11) // days 0..10
   })
 })
@@ -749,14 +749,14 @@ Expected: FAIL — cannot find module `./reconcile`.
 ```ts
 import { PerformancePoint } from '../domain/types'
 import { SimulatedAccount } from '../sim/generator'
-import { normalizeRakuten } from './rakuten'
-import { normalizeImpact } from './impact'
+import { normalizeBeacon } from './beacon'
+import { normalizeCascade } from './cascade'
 
 // Joins a simulated account's two platform feeds into one canonical timeline,
 // revealing post-cutover days only up to `currentDay` (the demo's clock).
 export function reconcile(acct: SimulatedAccount, currentDay: number): PerformancePoint[] {
-  const pre = acct.rakutenRaw.map(normalizeRakuten).filter((p) => p.day <= currentDay)
-  const post = acct.impactRaw.map(normalizeImpact).filter((p) => p.day <= currentDay)
+  const pre = acct.beaconRaw.map(normalizeBeacon).filter((p) => p.day <= currentDay)
+  const post = acct.cascadeRaw.map(normalizeCascade).filter((p) => p.day <= currentDay)
   return [...pre, ...post].sort((a, b) => a.day - b.day)
 }
 ```
@@ -788,13 +788,13 @@ import { describe, it, expect } from 'vitest'
 import { splitAtCutover, expectedSalesFor, sustainedDropDays } from './baseline'
 import { PerformancePoint } from '../domain/types'
 
-function pt(day: number, platform: 'rakuten' | 'impact', sales: number): PerformancePoint {
+function pt(day: number, platform: 'beacon' | 'cascade', sales: number): PerformancePoint {
   return { advertiserId: 'a', day, platform, clicks: 100, orders: 4, sales, commission: 10 }
 }
 
 describe('baseline', () => {
   it('splits a timeline into pre and post by go-live day', () => {
-    const tl = [pt(0, 'rakuten', 100), pt(27, 'rakuten', 100), pt(28, 'impact', 100)]
+    const tl = [pt(0, 'beacon', 100), pt(27, 'beacon', 100), pt(28, 'cascade', 100)]
     const { pre, post } = splitAtCutover(tl, 28)
     expect(pre).toHaveLength(2)
     expect(post).toHaveLength(1)
@@ -802,17 +802,17 @@ describe('baseline', () => {
 
   it('expectedSalesFor uses the same weekday from pre-cutover history', () => {
     // days 0 and 7 share weekday 0; expected for day 28 (weekday 0) is their mean
-    const pre = [pt(0, 'rakuten', 100), pt(7, 'rakuten', 200), pt(1, 'rakuten', 999)]
+    const pre = [pt(0, 'beacon', 100), pt(7, 'beacon', 200), pt(1, 'beacon', 999)]
     expect(expectedSalesFor(pre, 28)).toBe(150)
   })
 
   it('falls back to overall pre mean when a weekday is unseen', () => {
-    const pre = [pt(0, 'rakuten', 100), pt(1, 'rakuten', 300)]
+    const pre = [pt(0, 'beacon', 100), pt(1, 'beacon', 300)]
     expect(expectedSalesFor(pre, 33)).toBe(200) // weekday 5 unseen -> overall mean
   })
 
   it('counts the longest run of days below the drop threshold', () => {
-    const post = [pt(28, 'impact', 50), pt(29, 'impact', 50), pt(30, 'impact', 95), pt(31, 'impact', 40)]
+    const post = [pt(28, 'cascade', 50), pt(29, 'cascade', 50), pt(30, 'cascade', 95), pt(31, 'cascade', 40)]
     // expected 100, threshold 0.2 => below if sales < 80
     expect(sustainedDropDays(post, () => 100, 0.2)).toBe(2)
   })
@@ -1249,7 +1249,7 @@ import { Signal, SignalKind, Recommendation } from '../domain/types'
 
 const PLAYBOOK: Record<SignalKind, Recommendation> = {
   trackingIntegrity: {
-    action: 'Re-validate the impact.com tracking tag and event firing; restore conversion capture today.',
+    action: 'Re-validate the Cascade tracking tag and event firing; restore conversion capture today.',
     talkingPoint: 'We proactively caught a tracking gap affecting your conversions during the platform move and are restoring it now — no action needed on your side.',
   },
   partnerParticipation: {
@@ -1779,7 +1779,7 @@ function Dashboard() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="bg-slate-900 p-4 text-white">
         <h1 className="text-lg font-bold">Migration Health Command Center</h1>
-        <p className="text-xs text-slate-300">Rakuten × impact.com migration · synthetic demo data</p>
+        <p className="text-xs text-slate-300">Beacon × Cascade migration · synthetic demo data</p>
       </header>
       <DemoControls />
       <div className="grid gap-4 lg:grid-cols-3">

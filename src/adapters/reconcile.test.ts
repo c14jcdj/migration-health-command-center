@@ -17,7 +17,7 @@ describe('reconcile', () => {
   it('shows only pre-cutover data before go-live', () => {
     const acct = generateAccount(0, 'healthy', 1)
     const timeline = reconcile(acct, 10)
-    expect(timeline.every((p) => p.platform === 'rakuten')).toBe(true)
+    expect(timeline.every((p) => p.platform === 'beacon')).toBe(true)
     expect(timeline).toHaveLength(11)
   })
 })
