@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
-/* Beacon Partners brand palette — harbor teal and shades. The amber beacon
-   lamp (#F2A900) is reserved for the logo mark so it never collides with the
-   amber/orange health-state colors in the dashboard. */
+/* Beacon Partners brand palette — periwinkle indigo and shades. The amber
+   beacon lamp (#F2A900) is reserved for the logo mark so it never collides
+   with the amber/orange health-state colors in the dashboard. */
 @theme {
-  --color-brand: #0e7c6b;
-  --color-brand-dark: #0a5d51;
-  --color-brand-darker: #07332e;
+  --color-brand: #4a66e8;
+  --color-brand-dark: #3a51c4;
+  --color-brand-darker: #10173d;
 }

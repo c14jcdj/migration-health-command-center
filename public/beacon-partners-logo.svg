@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" role="img" aria-label="Beacon Partners">
-  <!-- Mark: beacon lamp (amber) emitting signal arcs (teal), beaming up-and-right. -->
+  <!-- Mark: beacon lamp (amber) emitting signal arcs (indigo), beaming up-and-right. -->
   <g transform="translate(58 64)">
     <circle r="13" fill="#F2A900"/>
-    <g fill="none" stroke="#0E7C6B" stroke-linecap="round" transform="rotate(-45)">
+    <g fill="none" stroke="#4A66E8" stroke-linecap="round" transform="rotate(-45)">
       <path d="M 22.98 -19.28 A 30 30 0 0 1 22.98 19.28" stroke-width="9"/>
       <path d="M 35.24 -29.57 A 46 46 0 0 1 35.24 29.57" stroke-width="9"/>
     </g>
   </g>
   <text x="122" y="86" font-family="'Avenir Next', 'Segoe UI', ui-sans-serif, system-ui, sans-serif" font-size="64" letter-spacing="0.5">
-    <tspan font-weight="700" fill="#07332E">Beacon</tspan>
-    <tspan dx="14" font-weight="500" fill="#0E7C6B">Partners</tspan>
+    <tspan font-weight="700" fill="#10173D">Beacon</tspan>
+    <tspan dx="14" font-weight="500" fill="#4A66E8">Partners</tspan>
   </text>
 </svg>
